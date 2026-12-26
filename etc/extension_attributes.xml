@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Api/etc/extension_attributes.xsd">
+    <extension_attributes for="Magento\Checkout\Api\Data\ShippingInformationInterface">
+        <attribute code="kramkit_delivery_date" type="string"/>
+        <attribute code="kramkit_delivery_slot" type="string"/>
+        <attribute code="kramkit_delivery_note" type="string"/>
+    </extension_attributes>
+    <extension_attributes for="Magento\Checkout\Api\Data\PaymentDetailsInterface">
+        <attribute code="kramkit_delivery_hold_seconds" type="int"/>
+    </extension_attributes>
+</config>

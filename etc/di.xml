@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Checkout\Api\ShippingInformationManagementInterface">
+        <plugin name="kramkit_deliverydate_shipping" type="KramKit\DeliveryDate\Plugin\Shipping"/>
+    </type>
+    <type name="Magento\Sales\Api\OrderManagementInterface">
+        <plugin name="kramkit_deliverydate_capacity" type="KramKit\DeliveryDate\Plugin\PlaceOrder" sortOrder="10"/>
+    </type>
+    <virtualType name="Magento\Sales\Model\ResourceModel\Order\Grid">
+        <arguments>
+            <argument name="columns" xsi:type="array">
+                <item name="kramkit_delivery_date" xsi:type="string">sales_order.kramkit_delivery_date</item>
+                <item name="kramkit_delivery_slot" xsi:type="string">sales_order.kramkit_delivery_slot</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Sales\Block\Order\Email\Items">
+        <plugin name="kramkit_deliverydate_email" type="KramKit\DeliveryDate\Plugin\OrderEmail"/>
+    </type>
+    <type name="Magento\Config\Model\Config">
+        <plugin name="kramkit_deliverydate_validate" type="KramKit\DeliveryDate\Plugin\ValidateConfig"/>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_deliverydate_reminders" xsi:type="object">KramKit\DeliveryDate\Console\Reminders</item>
+                <item name="kramkit_deliverydate_measure" xsi:type="object">KramKit\DeliveryDate\Console\Measure</item>
+                <item name="kramkit_deliverydate_preview" xsi:type="object">KramKit\DeliveryDate\Console\Preview</item>
+            </argument>
+        </arguments>
+    </type>
+    <preference for="KramKit\DeliveryDate\Api\CustomerDeliveryDateInterface" type="KramKit\DeliveryDate\Model\Api\CustomerDeliveryDate"/>
+    <preference for="KramKit\DeliveryDate\Api\GuestDeliveryDateInterface" type="KramKit\DeliveryDate\Model\Api\GuestDeliveryDate"/>
+    <preference for="KramKit\DeliveryDate\Api\CustomerAppointmentInterface" type="KramKit\DeliveryDate\Model\Api\CustomerAppointment"/>
+</config>

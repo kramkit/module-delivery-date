@@ -1,0 +1,109 @@
+{
+    "quote": {
+        "column": {
+            "kramkit_delivery_selection": true
+        }
+    },
+    "sales_order": {
+        "column": {
+            "kramkit_delivery_date": true,
+            "kramkit_delivery_slot": true,
+            "kramkit_delivery_timezone": true,
+            "kramkit_delivery_note": true,
+            "kramkit_delivery_revision": true,
+            "kramkit_delivery_mass": true,
+            "kramkit_delivery_minutes": true
+        },
+        "index": {
+            "SALES_ORDER_STORE_ID_KRAMKIT_DELIVERY_DATE": true,
+            "IDX_54DEFBADDDB4EFAAF87F1B076EF61D2A": true
+        }
+    },
+    "sales_order_grid": {
+        "column": {
+            "kramkit_delivery_date": true,
+            "kramkit_delivery_slot": true
+        },
+        "index": {
+            "SALES_ORDER_GRID_KRAMKIT_DELIVERY_DATE": true
+        }
+    },
+    "kramkit_delivery_hold": {
+        "column": {
+            "quote_id": true,
+            "store_id": true,
+            "delivery_date": true,
+            "delivery_slot": true,
+            "mass": true,
+            "minutes": true,
+            "expires_at": true
+        },
+        "index": {
+            "KRAMKIT_DELIVERY_HOLD_STORE_ID_DELIVERY_DATE_DELIVERY_SLOT": true,
+            "KRAMKIT_DELIVERY_HOLD_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_delivery_change": {
+        "column": {
+            "change_id": true,
+            "order_id": true,
+            "revision": true,
+            "actor": true,
+            "actor_id": true,
+            "old_date": true,
+            "old_slot": true,
+            "new_date": true,
+            "new_slot": true,
+            "timezone": true,
+            "reason": true,
+            "created_at": true,
+            "notice": true,
+            "attempts": true,
+            "next_attempt": true
+        },
+        "index": {
+            "KRAMKIT_DELIVERY_CHANGE_NOTICE_NEXT_ATTEMPT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_DELIVERY_CHANGE_ORDER_ID_REVISION": true,
+            "KRAMKIT_DELIVERY_CHANGE_ORDER_ID_SALES_ORDER_ENTITY_ID": true
+        }
+    },
+    "kramkit_delivery_reminder": {
+        "column": {
+            "reminder_id": true,
+            "order_id": true,
+            "revision": true,
+            "store_id": true,
+            "delivery_date": true,
+            "delivery_slot": true,
+            "timezone": true,
+            "notice": true,
+            "attempts": true,
+            "next_attempt": true,
+            "sent_at": true,
+            "code_hash": true,
+            "recipient_tag": true,
+            "expires_at": true,
+            "reply": true,
+            "replied_at": true,
+            "resolved_at": true,
+            "resolved_by": true
+        },
+        "index": {
+            "KRAMKIT_DELIVERY_REMINDER_NOTICE_NEXT_ATTEMPT": true,
+            "KRAMKIT_DELIVERY_REMINDER_REPLY_STORE_ID_DELIVERY_DATE": true,
+            "KRAMKIT_DELIVERY_REMINDER_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_DELIVERY_REMINDER_ORDER_ID_REVISION": true,
+            "KRAMKIT_DELIVERY_REMINDER_CODE_HASH": true,
+            "KRAMKIT_DELIVERY_REMINDER_ORDER_ID_SALES_ORDER_ENTITY_ID": true
+        }
+    }
+}

@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+use KramKit\DeliveryDate\Model\Adapter\Choice;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+$options = $block->getData('options');
+$labels = $block->getData('labels');
+$selected = $block->getData('selected');
+$error = $block->getData('error');
+?>
+<fieldset class="questions">
+    <legend><?= $escaper->escapeHtml(__('Schedule delivery')) ?></legend>
+    <input type="hidden" name="kramkit_delivery[method]" value="<?= $escaper->escapeHtmlAttr($block->getData('method')) ?>">
+    <?php if ($error !== ''): ?>
+        <p role="alert"><?= $escaper->escapeHtml($error) ?></p>
+    <?php elseif ($labels === []): ?>
+        <p><?= $escaper->escapeHtml(__('No delivery dates are available for this shipping method.')) ?></p>
+    <?php else: ?>
+        <label>
+            <?= $escaper->escapeHtml(Choice::title($labels)) ?>
+            <?php if (!$options['required']): ?><small><?= $escaper->escapeHtml(__('Optional')) ?></small><?php endif ?>
+            <select name="kramkit_delivery[choice]" <?= $options['required'] ? 'required' : '' ?>>
+                <option value=""><?= $escaper->escapeHtml(__('Select a delivery date')) ?></option>
+                <?php foreach ($labels as $value => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($value) ?>" <?= $value === $selected ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach ?>
+            </select>
+        </label>
+        <small><?= $escaper->escapeHtml(__('Delivery times use the %1 time zone.', $options['timezone'])) ?></small>
+        <?php if ($options['allowNote']): ?>
+            <label>
+                <?= $escaper->escapeHtml(__('Delivery instructions')) ?>
+                <small><?= $escaper->escapeHtml(__('Optional')) ?></small>
+                <textarea name="kramkit_delivery[note]" rows="2" maxlength="250"><?= $escaper->escapeHtml($block->getData('note')) ?></textarea>
+            </label>
+        <?php endif ?>
+    <?php endif ?>
+</fieldset>

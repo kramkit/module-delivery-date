@@ -1,0 +1,8 @@
+<?php
+/** @var \KramKit\DeliveryDate\Block\Calendar $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$url = $block->downloadUrl();
+?>
+<?php if ($url !== null): ?>
+    <p><a href="<?= $escaper->escapeUrl($url) ?>" referrerpolicy="no-referrer"><?= $escaper->escapeHtml(__('Add to calendar')) ?></a></p>
+<?php endif; ?>

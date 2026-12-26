@@ -1,0 +1,17 @@
+<div class="kramkit-delivery-hold" data-bind="visible: remaining() !== null,
+                                            css: {'kramkit-delivery-hold-expired': remaining() === 0}">
+    <!-- ko if: remaining() > 0 -->
+    <div class="kramkit-delivery-hold-header">
+        <strong data-bind="i18n: 'Delivery window held for'"></strong>
+        <span class="kramkit-delivery-hold-time" role="timer" aria-live="off"
+              data-bind="attr: {'aria-label': timerLabel()}">
+            <span aria-hidden="true" data-bind="text: timerText()"></span>
+        </span>
+    </div>
+    <!-- /ko -->
+    <p class="kramkit-delivery-hold-message" role="status" aria-atomic="true" data-bind="text: expiryMessage"></p>
+    <!-- ko if: remaining() === 0 -->
+    <button type="button" class="action secondary kramkit-delivery-hold-back"
+            data-bind="click: returnToShipping, i18n: 'Return to shipping'"></button>
+    <!-- /ko -->
+</div>

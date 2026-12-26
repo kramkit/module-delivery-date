@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="KramKit\DeliveryDate\Api\CustomerDeliveryDateInterface">
+        <plugin name="kramkit_delivery_date_private_options" type="KramKit\DeliveryDate\Model\Api\PrivateOptionsResponse"/>
+    </type>
+    <type name="KramKit\DeliveryDate\Api\GuestDeliveryDateInterface">
+        <plugin name="kramkit_delivery_date_private_options" type="KramKit\DeliveryDate\Model\Api\PrivateOptionsResponse"/>
+    </type>
+    <type name="Magento\Webapi\Controller\Rest">
+        <plugin name="kramkit_delivery_date_private_appointment" type="KramKit\DeliveryDate\Model\Api\PrivateAppointmentResponse"/>
+    </type>
+    <type name="KramKit\DeliveryDate\Api\CustomerAppointmentInterface">
+        <plugin name="kramkit_delivery_date_appointment_input" type="KramKit\DeliveryDate\Model\Api\AppointmentInput"/>
+    </type>
+</config>

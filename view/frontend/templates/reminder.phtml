@@ -1,0 +1,66 @@
+<?php
+/** @var \KramKit\DeliveryDate\Block\Reminder $block */
+/** @var \Magento\Framework\Escaper $escaper */
+use Magento\Framework\Message\MessageInterface;
+
+$message = $block->latestMessage();
+$sent = $message?->getType() === MessageInterface::TYPE_SUCCESS;
+?>
+<!doctype html>
+<html lang="<?= $escaper->escapeHtmlAttr($block->language()) ?>" dir="auto">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; style-src 'self' https:; form-action 'self'; base-uri 'none'">
+    <title><?= $escaper->escapeHtml($sent ? __('Delivery reply sent') : __('Reply to your delivery reminder')) ?></title>
+    <link rel="stylesheet" href="<?= $escaper->escapeUrl($block->getViewFileUrl('KramKit_DeliveryDate::css/reminder.css')) ?>">
+</head>
+<body class="kramkit-reminder-page">
+<main class="kramkit-reminder" aria-labelledby="delivery-reply-title">
+    <header class="kramkit-reminder__intro">
+        <h1 id="delivery-reply-title"><?= $escaper->escapeHtml(__('Reply to your delivery reminder')) ?></h1>
+        <?php if (!$sent): ?>
+            <p><strong><?= $escaper->escapeHtml(__('Reply before the deadline in your email.')) ?></strong></p>
+            <p><?= $escaper->escapeHtml(__('Check the scheduled delivery date and time in your email, then send your reply here.')) ?></p>
+        <?php endif; ?>
+    </header>
+    <div class="kramkit-reminder__body">
+        <?php if ($message): ?>
+            <div class="kramkit-reminder__notice <?= $sent ? 'is-success' : 'is-error' ?>"
+                 role="<?= $sent ? 'status' : 'alert' ?>">
+                <h2><?= $escaper->escapeHtml($sent ? __('Reply sent') : __('Reply could not be sent')) ?></h2>
+                <p><?= $escaper->escapeHtml($message->getText()) ?></p>
+            </div>
+        <?php endif; ?>
+        <?php if (!$sent): ?>
+            <form action="<?= $escaper->escapeUrl($block->replyUrl()) ?>" method="post" autocomplete="off">
+                <?= /* @noEscape */ $block->getChildHtml('formkey') ?>
+                <div class="kramkit-reminder__code">
+                    <label for="delivery-reply-code"><?= $escaper->escapeHtml(__('Reply code')) ?></label>
+                    <p id="delivery-reply-code-hint"><?= $escaper->escapeHtml(__('Copy the 20-character code from your email. Each code works once.')) ?></p>
+                    <input type="text" name="code" id="delivery-reply-code" aria-describedby="delivery-reply-code-hint"
+                           required autocomplete="off" autocapitalize="characters" spellcheck="false" translate="no">
+                </div>
+                <fieldset>
+                    <legend><?= $escaper->escapeHtml(__('Choose your reply')) ?></legend>
+                    <label class="kramkit-reminder__choice">
+                        <input type="radio" name="choice" value="confirmed" required>
+                        <?= $escaper->escapeHtml(__('I will be available')) ?>
+                    </label>
+                    <label class="kramkit-reminder__choice">
+                        <input type="radio" name="choice" value="help" required>
+                        <?= $escaper->escapeHtml(__('Please contact me')) ?>
+                    </label>
+                </fieldset>
+                <button type="submit"><?= $escaper->escapeHtml(__('Send reply')) ?></button>
+            </form>
+        <?php endif; ?>
+        <p class="kramkit-reminder__note">
+            <?= $escaper->escapeHtml(__('This form only sends your reply to the store. Contact the store to change or cancel your delivery, or to correct a reply.')) ?>
+        </p>
+    </div>
+</main>
+</body>
+</html>

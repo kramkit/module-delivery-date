@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+use KramKit\DeliveryDate\Block\Estimate;
+use KramKit\DeliveryDate\Model\EstimateQuantity;
+use Magento\Framework\Escaper;
+
+/** @var Estimate $block */
+/** @var Escaper $escaper */
+$cart = $block->isCart();
+?>
+<section hidden class="block kramkit-delivery-estimate" aria-labelledby="kramkit-estimate-heading"
+         data-kk-delivery-estimate="<?= $cart ? 'cart' : 'product' ?>"
+         data-checking="<?= $escaper->escapeHtmlAttr(__('Checking delivery dates…')) ?>"
+         data-unavailable="<?= $escaper->escapeHtmlAttr(__('A delivery estimate is unavailable for this item or cart.')) ?>"
+         data-no-dates="<?= $escaper->escapeHtmlAttr(__('No delivery dates are available in the current schedule.')) ?>"
+         data-error="<?= $escaper->escapeHtmlAttr(__('Delivery estimates are temporarily unavailable.')) ?>"
+         data-reload="<?= $escaper->escapeHtmlAttr(__('Reload the page before checking delivery again.')) ?>">
+    <div class="title" id="kramkit-estimate-heading"><strong><?= $escaper->escapeHtml(__('Delivery estimate')) ?></strong></div>
+    <p><?= $escaper->escapeHtml($cart
+        ? __('Uses your current cart and the store’s estimated delivery method.')
+        : __('For this product. Product options, other items and your shipping method can change the date.')) ?></p>
+    <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkitdelivery/estimate/index')) ?>">
+        <input type="hidden" name="scope" value="<?= $cart ? 'cart' : 'product' ?>">
+        <?php if (!$cart): ?>
+            <input type="hidden" name="product" value="<?= (int)$block->productId() ?>">
+            <?php if ($block->allowsQuantity()): ?>
+                <div class="field">
+                    <label class="label" for="kramkit-estimate-qty"><?= $escaper->escapeHtml(__('Quantity')) ?></label>
+                    <div class="control">
+                        <input class="input-text" id="kramkit-estimate-qty" name="qty" required type="number"
+                               inputmode="numeric" min="1" max="<?= (int)EstimateQuantity::MAX ?>" step="1" value="1">
+                    </div>
+                </div>
+            <?php endif ?>
+            <fieldset class="fieldset">
+                <legend class="legend"><span><?= $escaper->escapeHtml(__('Delivery destination')) ?></span></legend>
+                <div class="field">
+                    <label class="label" for="kramkit-estimate-country"><?= $escaper->escapeHtml(__('Country')) ?></label>
+                    <div class="control">
+                        <select id="kramkit-estimate-country" name="country" autocomplete="country">
+                            <option value=""><?= $escaper->escapeHtml(__('Select a country')) ?></option>
+                            <?php
+                            foreach ($block->countries() as $country) {
+                                echo '<option value="', $escaper->escapeHtmlAttr($country['value']), '">',
+                                    $escaper->escapeHtml($country['label']), '</option>';
+                            }
+                            ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label" for="kramkit-estimate-postcode"><?= $escaper->escapeHtml(__('Postal code')) ?></label>
+                    <div class="control">
+                        <input class="input-text" id="kramkit-estimate-postcode" name="postcode" maxlength="24"
+                               autocomplete="postal-code" type="text">
+                    </div>
+                </div>
+            </fieldset>
+        <?php endif ?>
+        <button class="action secondary" type="submit"><span><?= $escaper->escapeHtml(__('Check delivery date')) ?></span></button>
+    </form>
+    <div aria-live="polite" aria-atomic="true" data-estimate-output>
+        <p hidden data-estimate-date>
+            <strong><?= $escaper->escapeHtml(__('Earliest estimated delivery')) ?></strong>
+            <time></time>
+        </p>
+        <p hidden data-estimate-note><?= $escaper->escapeHtml($cart
+            ? __('Add your shipping destination for a more precise estimate.')
+            : __('Enter your delivery destination for a more precise estimate.')) ?></p>
+        <p data-estimate-status></p>
+    </div>
+</section>
+<script defer src="<?= $escaper->escapeUrl($block->getViewFileUrl('KramKit_DeliveryDate::js/estimate.js')) ?>"></script>

@@ -1,0 +1,125 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var string $heading */
+/** @var string $previewUrl */
+/** @var array<int, string> $storeOptions */
+/** @var array<int, string> $customerGroups */
+?>
+<section class="kk-delivery-preview" aria-labelledby="kk-delivery-preview-heading"
+         data-mage-init='{"KramKit_DeliveryDate/js/calendar-preview":{}}'
+         data-preview-url="<?= $escaper->escapeUrl($previewUrl) ?>">
+    <h3 id="kk-delivery-preview-heading"><?= $escaper->escapeHtml($heading) ?></h3>
+    <p id="kk-delivery-preview-help"><?= $escaper->escapeHtml(__('Start the preview when you need to check unsaved schedule changes alongside existing bookings. Once started, it updates as you edit schedule rules or sample details. Nothing is saved and no order is placed. Remaining capacity is shown in stops.')) ?></p>
+    <?php if ($storeOptions === []): ?>
+        <p><?= $escaper->escapeHtml(__('This scope does not contain a store view to preview.')) ?></p>
+    <?php else: ?>
+        <div class="kk-delivery-preview__toolbar" data-role="toolbar" hidden>
+            <label for="kk-delivery-preview-store"><?= $escaper->escapeHtml(__('Store View')) ?></label>
+            <select class="admin__control-select" id="kk-delivery-preview-store" data-role="store"
+                    <?php if (count($storeOptions) === 1): ?> disabled<?php endif; ?>>
+                <?php foreach ($storeOptions as $id => $label): ?>
+                    <option value="<?= (int)$id ?>"><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="button" class="action-default" data-role="refresh"
+                    aria-describedby="kk-delivery-preview-help" aria-controls="kk-delivery-preview-results">
+                <?= $escaper->escapeHtml(__('Preview schedule')) ?>
+            </button>
+        </div>
+        <div class="kk-delivery-preview__service" data-role="service-panel" hidden>
+            <label class="kk-delivery-preview__toggle">
+                <input type="checkbox" data-role="service" aria-controls="kk-delivery-preview-details">
+                <?= $escaper->escapeHtml(__('Test a delivery for a customer group, route and cart')) ?>
+            </label>
+            <div id="kk-delivery-preview-details" data-role="service-details" hidden>
+                <p><?= $escaper->escapeHtml(__('Try your draft rules without placing an order. Use sample data only. This check does not request carrier rates or check inventory.')) ?></p>
+                <div class="kk-delivery-preview__fields">
+                    <label>
+                        <?= $escaper->escapeHtml(__('Customer group')) ?>
+                        <select class="admin__control-select" data-role="service-group">
+                            <?php foreach ($customerGroups as $id => $group): ?>
+                                <option value="<?= (int)$id ?>"><?= $escaper->escapeHtml(__('%1 · %2', $id, $group)) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>
+                        <?= $escaper->escapeHtml(__('Shipping method code')) ?>
+                        <input class="admin__control-text" type="text" data-role="service-method" autocomplete="off"
+                               maxlength="255" placeholder="<?= $escaper->escapeHtmlAttr(__('For example, flatrate_flatrate')) ?>">
+                    </label>
+                    <label>
+                        <?= $escaper->escapeHtml(__('Country code')) ?>
+                        <input class="admin__control-text" type="text" data-role="service-country" autocomplete="off"
+                               maxlength="2" placeholder="US">
+                    </label>
+                    <label>
+                        <?= $escaper->escapeHtml(__('Postcode')) ?>
+                        <input class="admin__control-text" type="text" data-role="service-postcode" autocomplete="off"
+                               maxlength="24" placeholder="78701">
+                    </label>
+                    <label class="kk-delivery-preview__items">
+                        <?= $escaper->escapeHtml(__('Physical item SKUs, one line per unit')) ?>
+                        <textarea class="admin__control-textarea" data-role="service-skus" rows="3" maxlength="8192"></textarea>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="kk-delivery-preview__sample" data-role="sample" hidden>
+            <h4><?= $escaper->escapeHtml(__('Sample delivery load (optional)')) ?></h4>
+            <p><?= $escaper->escapeHtml(__('Enter total weight or leave it blank for zero. Blank minutes include base handling and any sample SKU lines. Enter a total to override the calculated time.')) ?></p>
+            <div class="kk-delivery-preview__toolbar">
+                <div class="kk-delivery-preview__sample-field">
+                    <label for="kk-delivery-preview-weight" data-role="sample-weight-label">
+                        <?= $escaper->escapeHtml(__('Total sample weight')) ?>
+                    </label>
+                    <input type="text" class="admin__control-text" inputmode="decimal" autocomplete="off"
+                           id="kk-delivery-preview-weight" data-role="sample-weight">
+                </div>
+                <div class="kk-delivery-preview__sample-field">
+                    <label for="kk-delivery-preview-minutes">
+                        <?= $escaper->escapeHtml(__('Total sample handling minutes')) ?>
+                    </label>
+                    <input type="text" class="admin__control-text" inputmode="numeric" autocomplete="off"
+                           id="kk-delivery-preview-minutes" data-role="sample-minutes">
+                </div>
+            </div>
+            <p data-role="effective-minutes"></p>
+        </div>
+        <p class="kk-delivery-preview__notice" data-role="fleet-draft" hidden>
+            <?= $escaper->escapeHtml(__('Save the fleet change and reload this page to preview the new fleet membership.')) ?>
+        </p>
+        <p class="kk-delivery-preview__status" data-role="status" role="status"></p>
+        <div class="kk-delivery-preview__results" id="kk-delivery-preview-results" data-role="results" hidden>
+            <p class="kk-delivery-preview__summary" data-role="summary"></p>
+            <p><?= $escaper->escapeHtml(__('Availability and remaining stops include active temporary checkout holds. Booking impacts and workload warnings describe placed orders only.')) ?></p>
+            <p class="kk-delivery-preview__explanation" data-role="service-summary" hidden></p>
+            <p data-role="owner" hidden></p>
+            <p data-role="overrides" hidden></p>
+            <div class="kk-delivery-preview__impact" data-role="impact" hidden>
+                <h4><?= $escaper->escapeHtml(__('Existing bookings')) ?></h4>
+                <p data-role="impact-summary"></p>
+                <ul data-role="impact-dates"></ul>
+            </div>
+            <div class="kk-delivery-preview__impact" data-role="load-warnings" hidden>
+                <h4><?= $escaper->escapeHtml(__('Workload warnings for existing bookings')) ?></h4>
+                <ul data-role="load-warning-list"></ul>
+            </div>
+            <div class="kk-delivery-preview__scroll" tabindex="0" role="region"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('Delivery availability by date')) ?>">
+                <table class="data-grid kk-delivery-preview__dates">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Date')) ?></th>
+                            <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Availability')) ?></th>
+                            <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Booked')) ?></th>
+                            <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Temporary holds')) ?></th>
+                            <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Stops left for day')) ?></th>
+                            <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Bookable windows')) ?></th>
+                        </tr>
+                    </thead>
+                    <tbody data-role="dates"></tbody>
+                </table>
+            </div>
+        </div>
+    <?php endif; ?>
+</section>

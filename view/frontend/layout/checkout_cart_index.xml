@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="cart.summary">
+            <block class="KramKit\DeliveryDate\Block\Estimate" name="kramkit.deliverydate.cart.estimate"
+                   before="checkout.cart.totals.container" ifconfig="kramkit_deliverydate/general/enabled"
+                   template="KramKit_DeliveryDate::estimate.phtml">
+                <arguments>
+                    <argument name="estimate_scope" xsi:type="string">cart</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

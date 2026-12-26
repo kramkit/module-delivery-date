@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="product.info.main">
+            <block class="KramKit\DeliveryDate\Block\Estimate" name="kramkit.deliverydate.product.estimate"
+                   after="-" ifconfig="kramkit_deliverydate/general/enabled"
+                   template="KramKit_DeliveryDate::estimate.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

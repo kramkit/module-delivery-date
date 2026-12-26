@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Checkout\Model\CompositeConfigProvider">
+        <arguments>
+            <argument name="configProviders" xsi:type="array">
+                <item name="kramkit_delivery_date" xsi:type="object">KramKit\DeliveryDate\Model\CheckoutConfig</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\Checkout\Model\Delivery">
+        <plugin name="kramkit_deliverydate_checkout_prepare" type="KramKit\DeliveryDate\Plugin\Adapter\KramKitDelivery"/>
+    </type>
+    <type name="KramKit\Checkout\Model\DeliveryCalendar">
+        <plugin name="kramkit_deliverydate_checkout_calendar" type="KramKit\DeliveryDate\Plugin\Adapter\KramKitCalendar"/>
+    </type>
+    <type name="KramKit\Checkout\Block\Checkout">
+        <plugin name="kramkit_deliverydate_checkout_block" type="KramKit\DeliveryDate\Plugin\Adapter\KramKitBlock"/>
+    </type>
+    <type name="KramKit\Checkout\Model\Payment">
+        <plugin name="kramkit_deliverydate_checkout_payment" type="KramKit\DeliveryDate\Plugin\Adapter\KramKitPayment"/>
+    </type>
+</config>

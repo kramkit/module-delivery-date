@@ -1,0 +1,126 @@
+<!-- ko if: delivery.visible -->
+<fieldset class="fieldset kramkit-delivery">
+    <legend class="legend" id="kramkit-delivery-picker-heading" tabindex="-1">
+        <span data-bind="i18n: 'Delivery preference'"></span>
+    </legend>
+
+    <div class="kramkit-delivery-status" role="status" data-bind="text: statusText"></div>
+    <p data-bind="visible: !delivery.required() &amp;&amp; (delivery.state() === 'error' ||
+                                              (delivery.state() === 'ready' &amp;&amp; !delivery.earliestDay())),
+                  i18n: 'You can continue without a delivery date.'"></p>
+    <!-- ko if: delivery.holdsEnabled -->
+    <p data-bind="i18n: 'If a hold is available for your delivery window, you will see the time left at payment.'"></p>
+    <!-- /ko -->
+
+    <!-- ko if: delivery.state() === 'ready' && currentWeek() -->
+    <div class="kramkit-delivery-picker">
+        <div class="kramkit-delivery-date-heading">
+            <h3 id="kramkit-delivery-date-label" class="kramkit-delivery-heading">
+                <span data-bind="i18n: 'Delivery date'"></span>
+                <!-- ko if: delivery.required() -->
+                <span class="kramkit-delivery-field-status" data-bind="i18n: '(required)'"></span>
+                <!-- /ko -->
+                <!-- ko ifnot: delivery.required() -->
+                <span class="kramkit-delivery-field-status" data-bind="i18n: '(optional)'"></span>
+                <!-- /ko -->
+            </h3>
+            <!-- ko if: delivery.earliestDay -->
+            <button type="button" class="kramkit-delivery-earliest"
+                    data-bind="click: chooseEarliest, attr: earliestAttributes()">
+                <strong data-bind="i18n: 'Use earliest available'"></strong>
+                <span data-bind="text: earliestText"></span>
+            </button>
+            <!-- /ko -->
+        </div>
+
+        <div class="kramkit-delivery-week">
+            <!-- ko if: weeks().length > 1 -->
+            <button type="button" class="kramkit-delivery-nav kramkit-delivery-nav-earlier"
+                    data-bind="click: earlierWeek,
+                               i18n: 'Earlier',
+                               attr: {'aria-label': $t('Earlier week'),
+                                      'aria-disabled': weekIndex() === 0 ? 'true' : null}"></button>
+            <!-- /ko -->
+            <div class="kramkit-delivery-range" role="status" aria-atomic="true"
+                 data-bind="text: currentWeek() ? currentWeek().label : ''"></div>
+            <!-- ko if: weeks().length > 1 -->
+            <button type="button" class="kramkit-delivery-nav kramkit-delivery-nav-later"
+                    data-bind="click: laterWeek,
+                               i18n: 'Later',
+                               attr: {'aria-label': $t('Later week'),
+                                      'aria-disabled': weekIndex() === weeks().length - 1 ? 'true' : null}"></button>
+            <!-- /ko -->
+        </div>
+
+        <!-- ko if: weeks().length > 2 -->
+        <div class="kramkit-delivery-jump">
+            <label for="kramkit-delivery-week" data-bind="i18n: 'Jump to week'"></label>
+            <select id="kramkit-delivery-week" data-bind="options: weeks,
+                                                          optionsText: 'label',
+                                                          optionsValue: 'index',
+                                                          value: weekIndex"></select>
+        </div>
+        <!-- /ko -->
+
+        <div class="kramkit-delivery-days" role="group" aria-labelledby="kramkit-delivery-date-label"
+             data-bind="foreach: currentWeek() ? currentWeek().options : []">
+            <button type="button" class="kramkit-delivery-day"
+                    data-bind="click: $parent.chooseDate.bind($parent),
+                               event: {focus: $parent.rememberDateFocus.bind($parent),
+                                       keydown: $parent.moveDateFocus.bind($parent)},
+                               attr: $parent.dateAttributes($data)">
+                <span class="kramkit-delivery-weekday" data-bind="text: weekday"></span>
+                <time class="kramkit-delivery-day-value" data-bind="attr: {datetime: date}, text: shortDate"></time>
+                <span class="kramkit-delivery-day-status" data-bind="text: status"></span>
+            </button>
+        </div>
+
+        <!-- ko if: windowOptions().length -->
+        <div class="kramkit-delivery-windows">
+            <h3 id="kramkit-delivery-window-label" class="kramkit-delivery-heading">
+                <span data-bind="text: getWindowHeading()"></span>
+                <span class="kramkit-delivery-field-status" data-bind="i18n: '(required)'"></span>
+            </h3>
+            <div class="kramkit-delivery-window-options" role="group" aria-labelledby="kramkit-delivery-window-label"
+                 data-bind="foreach: windowOptions">
+                <button type="button" class="kramkit-delivery-window"
+                        data-bind="click: $parent.chooseWindow.bind($parent),
+                                   attr: $parent.windowAttributes($data), text: label"></button>
+            </div>
+        </div>
+        <!-- /ko -->
+
+        <p id="kramkit-delivery-timezone" class="kramkit-delivery-timezone" data-bind="text: getTimezoneText()"></p>
+
+        <div class="kramkit-delivery-selection">
+            <p class="kramkit-delivery-selection-text" role="status" aria-atomic="true" data-bind="text: selectionText"></p>
+            <!-- ko if: !delivery.required() && delivery.selectedDay() -->
+            <button type="button" class="kramkit-delivery-clear"
+                    data-bind="click: clearDate, i18n: 'Clear delivery preference'"></button>
+            <!-- /ko -->
+        </div>
+    </div>
+    <!-- /ko -->
+
+    <!-- ko if: delivery.allowNote() && delivery.selectedDay() && delivery.state() === 'ready' -->
+    <div class="field kramkit-delivery-note">
+        <label class="label" for="kramkit-delivery-note">
+            <span data-bind="i18n: 'Delivery note (optional)'"></span>
+        </label>
+        <div class="control">
+            <textarea rows="2" maxlength="250"
+                      data-bind="textInput: delivery.note, attr: validationAttributes('note', true)"></textarea>
+            <div id="kramkit-delivery-note-limit" class="note" data-bind="i18n: 'Up to 250 plain text characters.'"></div>
+        </div>
+    </div>
+    <!-- /ko -->
+
+    <div id="kramkit-delivery-error" class="field-error mage-error" role="alert"
+         data-bind="text: delivery.validationMessage"></div>
+    <button type="button" id="kramkit-delivery-refresh" class="action secondary kramkit-delivery-refresh"
+            data-bind="click: refreshAvailability,
+                       i18n: 'Refresh delivery dates',
+                       attr: {'aria-disabled': delivery.state() === 'loading' ? 'true' : null,
+                              'aria-describedby': delivery.invalidField() === 'refresh' ? 'kramkit-delivery-error' : null}"></button>
+</fieldset>
+<!-- /ko -->

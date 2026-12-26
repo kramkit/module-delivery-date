@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\DeliveryDate\Block\OrderDetails" name="kramkit.deliverydate.customer.order" template="KramKit_DeliveryDate::order-details.phtml" after="sales.order.info"/>
+            <block class="KramKit\DeliveryDate\Block\Calendar" name="kramkit.deliverydate.customer.calendar"
+                   template="KramKit_DeliveryDate::calendar.phtml" after="kramkit.deliverydate.customer.order" cacheable="false"/>
+            <block class="KramKit\DeliveryDate\Block\Change" name="kramkit.deliverydate.customer.change"
+                   template="KramKit_DeliveryDate::change.phtml" after="kramkit.deliverydate.customer.calendar"/>
+        </referenceContainer>
+    </body>
+</page>

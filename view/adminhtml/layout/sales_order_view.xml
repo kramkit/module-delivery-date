@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="order_additional_info">
+            <block class="KramKit\DeliveryDate\Block\OrderDetails" name="kramkit.deliverydate.admin.order" template="KramKit_DeliveryDate::order-details.phtml"/>
+            <block class="KramKit\DeliveryDate\Block\Change" name="kramkit.deliverydate.admin.change"
+                   template="KramKit_DeliveryDate::change.phtml" after="kramkit.deliverydate.admin.order"/>
+        </referenceContainer>
+    </body>
+</page>

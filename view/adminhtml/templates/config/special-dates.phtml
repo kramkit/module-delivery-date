@@ -1,0 +1,67 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var string $sourceHtml */
+?>
+<div class="kk-delivery-editor" data-mage-init='{"KramKit_DeliveryDate/js/special-dates-editor":{}}'>
+    <fieldset class="kk-delivery-editor__controls" data-role="visual" hidden>
+        <div data-role="dates"></div>
+        <button type="button" class="action-default" data-role="add-date">
+            <?= $escaper->escapeHtml(__('Add special date')) ?>
+        </button>
+    </fieldset>
+    <p class="kk-delivery-editor__validation" data-role="status" aria-live="polite" hidden></p>
+    <details class="kk-delivery-editor__source" open>
+        <summary><?= $escaper->escapeHtml(__('Edit or import special dates as text')) ?></summary>
+        <?= /* @noEscape */ $sourceHtml ?>
+    </details>
+    <template data-role="date-template">
+        <fieldset class="kk-delivery-editor__row">
+            <legend data-role="legend"><?= $escaper->escapeHtml(__('Special delivery date')) ?></legend>
+            <div class="kk-delivery-editor__times">
+                <label><?= $escaper->escapeHtml(__('Delivery date')) ?>
+                    <input class="admin__control-text" type="date" data-role="date">
+                </label>
+                <label><?= $escaper->escapeHtml(__('Daily order limit')) ?>
+                    <input class="admin__control-text" type="text" inputmode="numeric" data-role="daily-limit"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('Use daily capacity')) ?>">
+                </label>
+                <label><?= $escaper->escapeHtml(__('Delivery choices')) ?>
+                    <select class="admin__control-select" data-role="mode">
+                        <option value="regular"><?= $escaper->escapeHtml(__('Use weekly windows')) ?></option>
+                        <option value="date-only"><?= $escaper->escapeHtml(__('Date only')) ?></option>
+                        <option value="custom"><?= $escaper->escapeHtml(__('Custom windows')) ?></option>
+                    </select>
+                </label>
+            </div>
+            <div class="kk-delivery-editor__custom" data-role="custom" hidden>
+                <div data-role="windows"></div>
+                <button type="button" class="action-default" data-role="add-window">
+                    <?= $escaper->escapeHtml(__('Add window')) ?>
+                </button>
+            </div>
+            <button type="button" class="action-default kk-delivery-editor__remove" data-role="remove-date">
+                <?= $escaper->escapeHtml(__('Remove date')) ?>
+            </button>
+        </fieldset>
+    </template>
+    <template data-role="window-template">
+        <fieldset class="kk-delivery-editor__row kk-delivery-editor__custom-window">
+            <legend><?= $escaper->escapeHtml(__('Delivery window')) ?></legend>
+            <div class="kk-delivery-editor__times">
+                <label><?= $escaper->escapeHtml(__('Start')) ?>
+                    <input class="admin__control-text" type="time" data-role="start" step="60">
+                </label>
+                <label><?= $escaper->escapeHtml(__('End')) ?>
+                    <input class="admin__control-text" type="time" data-role="end" step="60">
+                </label>
+                <label><?= $escaper->escapeHtml(__('Window order limit')) ?>
+                    <input class="admin__control-text" type="text" inputmode="numeric" data-role="window-limit"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('Unlimited')) ?>">
+                </label>
+            </div>
+            <button type="button" class="action-default" data-role="remove-window">
+                <?= $escaper->escapeHtml(__('Remove window')) ?>
+            </button>
+        </fieldset>
+    </template>
+</div>

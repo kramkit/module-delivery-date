@@ -1,0 +1,50 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var string $sourceHtml */
+?>
+<div class="kk-delivery-editor" data-mage-init='{"KramKit_DeliveryDate/js/blackout-editor":{}}'>
+    <fieldset class="kk-delivery-editor__controls" data-role="visual" hidden>
+        <ul class="kk-delivery-editor__closures" data-role="closures"
+            aria-label="<?= $escaper->escapeHtmlAttr(__('Delivery closures')) ?>"></ul>
+        <div class="kk-delivery-editor__times">
+            <label><?= $escaper->escapeHtml(__('Closure type')) ?>
+                <select class="admin__control-select" data-role="preset">
+                    <option value="date"><?= $escaper->escapeHtml(__('Single date')) ?></option>
+                    <option value="range"><?= $escaper->escapeHtml(__('Date range')) ?></option>
+                    <option value="annual-date"><?= $escaper->escapeHtml(__('Annual date')) ?></option>
+                    <option value="annual-range"><?= $escaper->escapeHtml(__('Annual date range')) ?></option>
+                    <option value="new-year"><?= $escaper->escapeHtml(__('New Year’s Day')) ?></option>
+                    <option value="christmas"><?= $escaper->escapeHtml(__('Christmas Day (December 25)')) ?></option>
+                    <option value="year-end"><?= $escaper->escapeHtml(__('Year-end closure (December 24 to January 1)')) ?></option>
+                </select>
+            </label>
+            <label data-role="year-field" hidden><?= $escaper->escapeHtml(__('Start year')) ?>
+                <input class="admin__control-text" type="text" inputmode="numeric" data-role="year">
+            </label>
+        </div>
+        <div class="kk-delivery-editor__times" data-role="dated-fields">
+            <label><?= $escaper->escapeHtml(__('From')) ?>
+                <input class="admin__control-text" type="date" data-role="start">
+            </label>
+            <label data-role="end-field" hidden><?= $escaper->escapeHtml(__('Through')) ?>
+                <input class="admin__control-text" type="date" data-role="end">
+            </label>
+        </div>
+        <div class="kk-delivery-editor__times" data-role="annual-fields" hidden>
+            <label><?= $escaper->escapeHtml(__('From (MM-DD)')) ?>
+                <input class="admin__control-text" type="text" maxlength="5" data-role="annual-start">
+            </label>
+            <label hidden><?= $escaper->escapeHtml(__('Through (MM-DD)')) ?>
+                <input class="admin__control-text" type="text" maxlength="5" data-role="annual-end">
+            </label>
+        </div>
+        <button type="button" class="action-default" data-role="add">
+            <?= $escaper->escapeHtml(__('Add closure')) ?>
+        </button>
+    </fieldset>
+    <p class="kk-delivery-editor__validation" data-role="status" aria-live="polite" hidden></p>
+    <details class="kk-delivery-editor__source" open>
+        <summary><?= $escaper->escapeHtml(__('Edit or import closures as text')) ?></summary>
+        <?= /* @noEscape */ $sourceHtml ?>
+    </details>
+</div>

@@ -1,0 +1,131 @@
+<?php
+/** @var \KramKit\DeliveryDate\Block\Adminhtml\Dispatch $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$plan = $block->getData('plan');
+$total = count($plan['rows']);
+$proposed = 0;
+$notices = 0;
+foreach ($plan['rows'] as $row) {
+    if ($row['issue'] === '' && $row['date'] !== null) {
+        $proposed++;
+        $notices += (int)$row['notify'];
+    }
+}
+$complete = $proposed === $total && $total > 0 && $plan['token'] !== '';
+$back = $block->getUrl('*/*/index', ['store' => $plan['store'], 'date' => $plan['date']]);
+?>
+<section class="kk-dispatch kk-recovery-review">
+    <a class="kk-recovery-back" href="<?= $escaper->escapeUrl($back) ?>">
+        <?= $escaper->escapeHtml(__('Back to delivery schedule')) ?>
+    </a>
+    <div class="kk-recovery-plan">
+        <h2><?= $escaper->escapeHtml(__('Proposed deliveries')) ?></h2>
+        <p><?= $escaper->escapeHtml(__('Original delivery date %1. Search from %2 through %3. All dates and times use %4.',
+            $plan['date'], $plan['from'], $plan['through'], $plan['timezone'])) ?></p>
+        <p><?= $escaper->escapeHtml($plan['prefer_same']
+            ? __('The search prefers the original delivery window when possible.')
+            : __('The search starts with the earliest available delivery.')) ?></p>
+        <p><strong><?= $escaper->escapeHtml(__('Proposed deliveries %1 of %2', $proposed, $total)) ?></strong></p>
+        <p><?= $escaper->escapeHtml(__('This preview holds no capacity. We will recheck all deliveries when you confirm. If any change fails, every original booking stays in place.')) ?></p>
+    </div>
+    <?php if (!$complete): ?>
+        <div class="message message-warning">
+            <?= $escaper->escapeHtml(__('This batch cannot be applied. Try a wider date range or return to the schedule to change the selection.')) ?>
+        </div>
+    <?php endif; ?>
+    <div class="kk-recovery-table">
+        <table class="data-grid" aria-label="<?= $escaper->escapeHtmlAttr(__('Original and proposed deliveries')) ?>">
+            <thead><tr>
+                <?php foreach ([__('Order'), __('Store view'), __('Original delivery'), __('Proposed delivery'), __('Email confirmation')] as $heading): ?>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+                <?php endforeach; ?>
+            </tr></thead>
+            <tbody>
+                <?php foreach ($plan['rows'] as $row): ?>
+                    <?php
+                    $issue = match ($row['issue']) {
+                        '' => $row['date'] === null ? __('A proposed delivery is unavailable.') : null,
+                        'ineligible' => __('This order is no longer eligible for a change from this day.'),
+                        'no_availability' => __('No delivery date or window matches this order in the search range.'),
+                        'capacity' => __('Matching dates and windows have insufficient capacity.'),
+                        'search_limit' => __('The search limit was reached. Try fewer orders or a different range.'),
+                        default => __('A proposed delivery is unavailable.'),
+                    };
+                    ?>
+                    <tr>
+                        <th scope="row"><?= $escaper->escapeHtml($row['number'] ?: __('Order unavailable')) ?></th>
+                        <td><?= $escaper->escapeHtml($row['store'] ?: __('Unavailable')) ?></td>
+                        <td>
+                            <?php if ($row['number'] === ''): ?>
+                                <?= $escaper->escapeHtml(__('Unavailable')) ?>
+                            <?php else: ?>
+                                <time datetime="<?= $escaper->escapeHtmlAttr($plan['date']) ?>"><?= $escaper->escapeHtml($plan['date']) ?></time>
+                                <span><?= $escaper->escapeHtml($row['slot'] ?: __('Date only')) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <?php if ($issue !== null): ?>
+                                <strong class="kk-recovery-issue"><?= $escaper->escapeHtml($issue) ?></strong>
+                            <?php else: ?>
+                                <time datetime="<?= $escaper->escapeHtmlAttr($row['date']) ?>"><?= $escaper->escapeHtml($row['date']) ?></time>
+                                <span><?= $escaper->escapeHtml($row['new_slot'] ?: __('Date only')) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml($issue !== null ? __('Unavailable')
+                            : ($row['notify'] ? __('Queued if applied') : __('No email planned'))) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if (!$complete && $plan['through'] < $plan['latest']): ?>
+        <form class="kk-recovery-plan" method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/plan')) ?>">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="store" value="<?= (int)$plan['store'] ?>"/>
+            <input type="hidden" name="date" value="<?= $escaper->escapeHtmlAttr($plan['date']) ?>"/>
+            <input type="hidden" name="from" value="<?= $escaper->escapeHtmlAttr($plan['from']) ?>"/>
+            <?php foreach ($plan['rows'] as $row): ?>
+                <input type="hidden" name="orders[]" value="<?= (int)$row['id'] ?>"/>
+            <?php endforeach; ?>
+            <?php if ($plan['prefer_same']): ?>
+                <input type="hidden" name="prefer_same" value="1"/>
+            <?php endif; ?>
+            <h3><?= $escaper->escapeHtml(__('Keep these orders and extend the search')) ?></h3>
+            <div class="kk-recovery-plan-fields">
+                <label class="kk-recovery-date">
+                    <span><?= $escaper->escapeHtml(__('Search through')) ?></span>
+                    <input type="date" class="admin__control-text" name="through" required
+                           min="<?= $escaper->escapeHtmlAttr($plan['through']) ?>"
+                           max="<?= $escaper->escapeHtmlAttr($plan['latest']) ?>"
+                           value="<?= $escaper->escapeHtmlAttr($plan['latest']) ?>"/>
+                </label>
+                <button class="action-secondary" type="submit"><?= $escaper->escapeHtml(__('Preview again')) ?></button>
+            </div>
+        </form>
+    <?php endif; ?>
+    <?php if ($complete): ?>
+        <form class="kk-recovery-plan kk-recovery-confirm" method="post" aria-labelledby="kk-delivery-confirm-heading"
+              action="<?= $escaper->escapeUrl($block->getUrl('*/*/apply')) ?>">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($plan['token']) ?>"/>
+            <h3 id="kk-delivery-confirm-heading"><?= $escaper->escapeHtml(__('Apply delivery changes')) ?></h3>
+            <p><?= $escaper->escapeHtml(__('This preview expires after 10 minutes. Confirming it uses it once.')) ?></p>
+            <p><?= $escaper->escapeHtml(match ($notices) {
+                0 => __('No confirmation emails are currently planned for this batch.'),
+                1 => __('If the batch is applied, Magento queues one confirmation email using the order’s store view settings.'),
+                default => __('If the batch is applied, Magento queues confirmation emails for %1 orders using their store view settings.', $notices),
+            }) ?></p>
+            <label for="kk-delivery-change-reason"><?= $escaper->escapeHtml(__('Reason for the changes')) ?></label>
+            <textarea class="admin__control-textarea" id="kk-delivery-change-reason" name="reason" required
+                      maxlength="250" rows="3" aria-describedby="kk-delivery-change-reason-help"></textarea>
+            <p id="kk-delivery-change-reason-help" class="kk-recovery-note"><?= $escaper->escapeHtml(__('Up to 250 characters. The reason is saved in delivery change history. Leave out customer details.')) ?></p>
+            <label class="kk-recovery-check">
+                <input type="checkbox" name="confirm" value="1" required/>
+                <span><?= $escaper->escapeHtml(__('I have reviewed the proposed deliveries and confirm all changes in this batch.')) ?></span>
+            </label>
+            <div class="kk-recovery-actions">
+                <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Apply delivery changes')) ?></button>
+            </div>
+        </form>
+    <?php endif; ?>
+</section>

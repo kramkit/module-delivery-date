@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="kramkit_delivery_date_change_confirmation" label="Delivery Date Change Confirmation" file="delivery-change.html" type="html" module="KramKit_DeliveryDate" area="frontend"/>
+    <template id="kramkit_delivery_date_reminder" label="Delivery Date Reminder" file="delivery-reminder.html" type="html" module="KramKit_DeliveryDate" area="frontend"/>
+</config>

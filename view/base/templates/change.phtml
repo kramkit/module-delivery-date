@@ -1,0 +1,63 @@
+<?php
+/** @var \KramKit\DeliveryDate\Block\Change $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->details();
+if (!$data) {
+    return;
+}
+?>
+<?php if ($data['allowed']): ?>
+    <details class="block kramkit-delivery-change">
+        <summary><strong><?= $escaper->escapeHtml(__('Change delivery date')) ?></strong></summary>
+        <?php if (!$data['choices']): ?>
+            <p><?= $escaper->escapeHtml(__('No other delivery times are available. Your original booking is unchanged.')) ?></p>
+        <?php else: ?>
+            <form method="post" action="<?= $escaper->escapeUrl($data['action']) ?>">
+                <?= $block->getBlockHtml('formkey') ?>
+                <input type="hidden" name="order_id" value="<?= (int)$data['id'] ?>"/>
+                <input type="hidden" name="revision" value="<?= (int)$data['revision'] ?>"/>
+                <p><?= $escaper->escapeHtml(__('Times are shown in %1. Your current delivery stays booked until the change is confirmed.', $data['zone'])) ?></p>
+                <div class="field required">
+                    <label class="label" for="delivery-change-time"><?= $escaper->escapeHtml(__('New delivery time')) ?></label>
+                    <select class="admin__control-select" name="appointment" id="delivery-change-time" required>
+                        <option value=""><?= $escaper->escapeHtml(__('Choose a delivery time')) ?></option>
+                        <?php foreach ($data['choices'] as $id => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($id) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="field required">
+                    <label class="label" for="delivery-change-reason"><?= $escaper->escapeHtml(__('Reason for change')) ?></label>
+                    <input class="admin__control-text" type="text" name="reason" id="delivery-change-reason" maxlength="250" required/>
+                </div>
+                <p><button class="action primary action-primary" type="submit">
+                    <?= $escaper->escapeHtml(__('Confirm new delivery time')) ?>
+                </button></p>
+            </form>
+        <?php endif; ?>
+    </details>
+<?php endif; ?>
+<?php if ($data['history']): ?>
+    <details class="block">
+        <summary><?= $escaper->escapeHtml(__('Delivery change history')) ?></summary>
+        <table class="data-table admin__table-secondary">
+            <thead><tr>
+                <?php foreach ([__('Changed (UTC)'), __('Changed by'), __('From'), __('To'), __('Reason'), __('Email')] as $heading): ?>
+                    <th><?= $escaper->escapeHtml($heading) ?></th>
+                <?php endforeach; ?>
+            </tr></thead>
+            <tbody>
+                <?php foreach ($data['history'] as $change): ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml($change['created_at']) ?></td>
+                        <td><?= $escaper->escapeHtml($change['actor'] . ' #' . $change['actor_id']) ?></td>
+                        <td><?= $escaper->escapeHtml($change['old_date'] . ' ' . $change['old_slot']) ?></td>
+                        <td><?= $escaper->escapeHtml($change['new_date'] . ' ' . $change['new_slot'] . ' ' . $change['timezone']) ?></td>
+                        <td><?= $escaper->escapeHtml($change['reason']) ?></td>
+                        <td><?= $escaper->escapeHtml($change['notice']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </details>
+<?php endif; ?>

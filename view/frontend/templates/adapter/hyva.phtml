@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+use KramKit\DeliveryDate\Magewire\DeliveryDate;
+use KramKit\DeliveryDate\Model\Adapter\Choice;
+use Magento\Framework\Escaper;
+
+/** @var DeliveryDate $magewire */
+/** @var Escaper $escaper */
+$options = $magewire->getOptions();
+?>
+<div>
+    <?php if (!empty($options['enabled'])): ?>
+        <fieldset class="mt-4 space-y-3">
+            <legend class="font-semibold"><?= $escaper->escapeHtml(__('Schedule delivery')) ?></legend>
+            <?php if (isset($options['error'])): ?>
+                <p role="alert"><?= $escaper->escapeHtml($options['error']) ?></p>
+            <?php else: ?>
+                <?php if ($options['labels'] === []): ?>
+                    <p><?= $escaper->escapeHtml(__('No delivery dates are available for this shipping method.')) ?></p>
+                <?php endif ?>
+                <label class="block">
+                    <span><?= $escaper->escapeHtml(Choice::title($options['labels'])) ?></span>
+                    <select class="form-select w-full" wire:model.defer="choice" wire:loading.attr="disabled"
+                            <?= $options['required'] ? 'required' : '' ?>>
+                        <option value=""><?= $escaper->escapeHtml(__('Select a delivery date')) ?></option>
+                        <?php foreach ($options['labels'] as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                    <?= $value === $magewire->choice ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach ?>
+                    </select>
+                </label>
+                <?php if ($options['allowNote']): ?>
+                    <label class="block">
+                        <span><?= $escaper->escapeHtml(__('Delivery instructions (optional)')) ?></span>
+                        <textarea class="form-textarea w-full" wire:model.defer="note" wire:loading.attr="disabled"
+                                  rows="2" maxlength="250"><?= $escaper->escapeHtml($magewire->note) ?></textarea>
+                    </label>
+                <?php endif ?>
+                <button type="button" class="btn btn-secondary" wire:click="save" wire:loading.attr="disabled">
+                    <?= $escaper->escapeHtml(__('Save delivery selection')) ?>
+                </button>
+                <p class="text-sm">
+                    <?= $escaper->escapeHtml(__('Delivery times use the %1 time zone. Save again if you change your selection.', $options['timezone'])) ?>
+                </p>
+            <?php endif ?>
+            <?php if ($magewire->error !== ''): ?>
+                <p class="text-red-700" role="alert"><?= $escaper->escapeHtml($magewire->error) ?></p>
+            <?php endif ?>
+            <p role="status"><?= $escaper->escapeHtml($magewire->message) ?></p>
+        </fieldset>
+    <?php endif ?>
+</div>

@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+$sheet = $block->getData('sheet');
+?>
+<!doctype html>
+<html lang="<?= $escaper->escapeHtmlAttr($block->getData('lang')) ?>">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $escaper->escapeHtml(__('Delivery packing sheet for order %1', $sheet['number'])) ?></title>
+    <link rel="stylesheet" href="<?= $escaper->escapeUrl($block->getViewFileUrl('KramKit_DeliveryDate::css/packing.css')) ?>">
+    <script defer src="<?= $escaper->escapeUrl($block->getViewFileUrl('KramKit_DeliveryDate::js/packing.js')) ?>"></script>
+</head>
+<body>
+<main>
+    <nav class="packing-actions" aria-label="<?= $escaper->escapeHtmlAttr(__('Packing sheet actions')) ?>">
+        <a href="<?= $escaper->escapeUrl($block->getUrl('kramkit_deliverydate/dispatch/index', [
+            'store' => $sheet['store'], 'date' => $sheet['date'],
+        ])) ?>"><?= $escaper->escapeHtml(__('Back to delivery schedule')) ?></a>
+        <button type="button" data-print hidden><?= $escaper->escapeHtml(__('Print packing sheet')) ?></button>
+    </nav>
+    <h1><?= $escaper->escapeHtml(__('Delivery packing sheet')) ?></h1>
+    <dl class="packing-details">
+        <div><dt><?= $escaper->escapeHtml(__('Order number')) ?></dt><dd><?= $escaper->escapeHtml($sheet['number']) ?></dd></div>
+        <div><dt><?= $escaper->escapeHtml(__('Delivery date')) ?></dt><dd><?= $escaper->escapeHtml($sheet['date']) ?></dd></div>
+        <div><dt><?= $escaper->escapeHtml(__('Delivery window')) ?></dt><dd><?= $escaper->escapeHtml($sheet['window'] ?: __('Date only')) ?></dd></div>
+        <div><dt><?= $escaper->escapeHtml(__('Time zone')) ?></dt><dd><?= $escaper->escapeHtml($sheet['timezone'] ?: __('Unavailable')) ?></dd></div>
+    </dl>
+    <h2><?= $escaper->escapeHtml(__('Items to pack')) ?></h2>
+    <?php if ($sheet['items'] === []): ?>
+        <p><?= $escaper->escapeHtml(__('No items are awaiting shipment.')) ?></p>
+    <?php else: ?>
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col"><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Item')) ?></th>
+                    <th scope="col" class="packing-quantity"><?= $escaper->escapeHtml(__('Quantity to pack')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($sheet['items'] as $item): ?>
+                    <tr>
+                        <td dir="auto"><?= $escaper->escapeHtml($item['sku']) ?></td>
+                        <td dir="auto"><?= $escaper->escapeHtml($item['name']) ?></td>
+                        <td class="packing-quantity"><?= $escaper->escapeHtml($item['quantity']) ?></td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    <?php endif ?>
+    <?php if ($sheet['note'] !== ''): ?>
+        <h2><?= $escaper->escapeHtml(__('Delivery instructions')) ?></h2>
+        <p class="packing-note" dir="auto"><?= $escaper->escapeHtml($sheet['note']) ?></p>
+    <?php endif ?>
+</main>
+</body>
+</html>

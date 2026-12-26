@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <kramkit_deliverydate>
+            <general>
+                <enabled>0</enabled>
+                <required>0</required>
+                <allow_note>1</allow_note>
+                <methods/>
+                <weekdays>1,2,3,4,5</weekdays>
+                <blackouts/>
+                <special_dates/>
+                <slots/>
+                <lead_days>1</lead_days>
+                <horizon>21</horizon>
+                <cutoff/>
+                <day_limit>0</day_limit>
+                <weekday_limits/>
+            </general>
+            <operations>
+                <fleet/>
+                <load_limits/>
+                <handling_times/>
+                <hold_minutes>0</hold_minutes>
+                <routes/>
+                <products/>
+                <group_schedules/>
+                <item_schedules/>
+                <estimate_method/>
+                <customer_changes>0</customer_changes>
+                <deadline>24</deadline>
+                <notify>0</notify>
+                <reminders>0</reminders>
+                <reminder_days>2</reminder_days>
+                <reminder_time>09:00</reminder_time>
+            </operations>
+        </kramkit_deliverydate>
+    </default>
+</config>

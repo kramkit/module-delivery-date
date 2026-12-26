@@ -1,0 +1,71 @@
+type Query {
+    kramkitDeliveryAppointment(order_id: ID!): KramKitDeliveryAppointment @resolver(class: "KramKit\\DeliveryDate\\Model\\Resolver\\Appointment") @cache(cacheable: false) @doc(description: "Get the appointment on your own order in the current store. Use CustomerOrder.id.")
+    kramkitDeliveryAppointmentOptions(order_id: ID!): KramKitDeliveryAppointmentOptions @resolver(class: "KramKit\\DeliveryDate\\Model\\Resolver\\Appointment") @cache(cacheable: false) @doc(description: "Get alternative delivery dates and windows for your own appointment in the current store.")
+    kramkitDeliveryDateOptions(cart_id: String!): KramKitDeliveryDateOptions @resolver(class: "KramKit\\DeliveryDate\\Model\\Resolver\\Options") @cache(cacheable: false) @doc(description: "Get delivery options and any current selection for the specified cart and its selected shipping method.")
+}
+
+type Mutation {
+    rescheduleKramKitDeliveryAppointment(input: KramKitDeliveryAppointmentInput!): KramKitDeliveryAppointment @resolver(class: "KramKit\\DeliveryDate\\Model\\Resolver\\Appointment") @doc(description: "Change your order appointment using its current revision.")
+    setKramKitDeliveryDate(input: KramKitDeliveryDateInput!): Boolean @resolver(class: "KramKit\\DeliveryDate\\Model\\Resolver\\SaveSelection") @doc(description: "Save the cart's delivery selection. Send an empty date, slot and note to clear an optional selection.")
+}
+
+input KramKitDeliveryDateInput {
+    cart_id: String!
+    date: String!
+    slot: String
+    note: String
+}
+
+type KramKitDeliveryDateOptions {
+    enabled: Boolean!
+    required: Boolean!
+    allow_note: Boolean!
+    timezone: String!
+    days: [KramKitDeliveryDay!]!
+    selection: KramKitDeliverySelection
+}
+
+type KramKitDeliveryDay {
+    date: String!
+    reason: String!
+    slots: [KramKitDeliverySlot!]!
+}
+
+type KramKitDeliverySlot {
+    id: String!
+}
+
+type KramKitDeliverySelection {
+    date: String!
+    slot: String!
+    note: String!
+    method: String!
+    hold_seconds: Int! @doc(description: "Seconds remaining on the temporary checkout hold, or 0 when no hold is active. Availability is checked again when placing the order.")
+}
+
+type KramKitDeliveryAppointment {
+    date: String!
+    slot: String!
+    timezone: String!
+    revision: Int!
+    can_reschedule: Boolean!
+}
+
+type KramKitDeliveryAppointmentOptions {
+    revision: Int!
+    timezone: String!
+    days: [KramKitDeliveryAppointmentDay!]!
+}
+
+type KramKitDeliveryAppointmentDay {
+    date: String!
+    slots: [KramKitDeliverySlot!]!
+}
+
+input KramKitDeliveryAppointmentInput {
+    order_id: ID!
+    revision: Int!
+    date: String!
+    slot: String
+    reason: String!
+}

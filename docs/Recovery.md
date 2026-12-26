@@ -1,0 +1,17 @@
+# Plan delivery changes from the schedule
+
+Grant staff Magento order viewing, **View Delivery Schedule**, and **Reschedule Deliveries**. Open **Sales → Delivery Schedule** and select a store view and the affected delivery date. In a shared calendar, the board includes orders from the fleet's store views. [Upcoming conflicts](Review.md) can help identify dates affected by a closure, removed window, or capacity reduction.
+
+1. Under **Plan delivery changes**, set **Search from** and **Search through**. Both endpoints are inclusive and use the calendar's local time zone. The search starts after the original delivery date and runs through at most 89 days after today. The default range is up to seven days.
+2. Check up to 25 orders in the day table. Use the table heading checkbox to fill the selection up to the limit or clear it. Keep **Prefer the original delivery window** selected to favor that window. Clear the preference to search for earlier available deliveries.
+3. Select **Preview delivery changes**. Review the original and proposed delivery dates and windows for each order. The preview identifies deliveries by order numbers and store views. Existing bookings stay in place and the preview holds no capacity.
+4. If any order has no proposed delivery, choose a later **Search through** date and **Preview again** to retain the selected orders, starting date and preference. This option is available until the end of the 90-day period. Return to the schedule to change the selection or start date. Read the row issue to identify an ineligible order, a lack of suitable delivery times, a capacity limit, or a search limit.
+5. For a complete proposal, enter a reason of up to 250 characters, acknowledge all changes, and select **Apply delivery changes**. Availability and order eligibility are checked again. If the batch fails to apply, generate a fresh preview. Each applied change records the reason in the order's delivery history. Keep customer details and private access codes out of the reason.
+
+A complete preview expires after ten minutes and can be submitted once. Only the last five complete previews in your Admin session are retained. The confirmation submits a reference to the server's plan, your reason and acknowledgement. The server checks the order revision, original appointment, fleet, eligibility, store notification setting and capacity. If one check fails, the entire operation rolls back, including changes to the sales grid, history and pending notifications. A previously submitted preview cannot be used to overwrite a later change.
+
+The [allocation rules](Allocation.md) prioritize constrained orders. Original windows are a preference. Follow your store's customer communication process before confirming a move. The service only searches dates after the original booking within the configured booking horizon. For a single order moving to an earlier date, follow [Change a booking](Operations.md).
+
+An order stays ineligible after shipping, cancellation or the scheduled start. Check its shipping method, original time zone and [workload measurements](Workload.md) if a future order cannot move. Extending the search cannot override these conditions.
+
+The review shows which orders are expected to receive an email confirmation. Magento queues eligible notices after application using the settings for each order's store view. See [delivery change confirmations](Notifications.md) for queue states and verification.

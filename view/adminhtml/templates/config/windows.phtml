@@ -1,0 +1,63 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var string $sourceHtml */
+$weekdays = [
+    [__('Mon'), __('Monday')],
+    [__('Tue'), __('Tuesday')],
+    [__('Wed'), __('Wednesday')],
+    [__('Thu'), __('Thursday')],
+    [__('Fri'), __('Friday')],
+    [__('Sat'), __('Saturday')],
+    [__('Sun'), __('Sunday')],
+];
+?>
+<div class="kk-delivery-editor" data-mage-init='{"KramKit_DeliveryDate/js/windows-editor":{}}'>
+    <fieldset class="kk-delivery-editor__controls" data-role="visual" hidden>
+        <p data-role="empty"><?= $escaper->escapeHtml(__('No windows. Shoppers choose a delivery date only.')) ?></p>
+        <div data-role="rows"></div>
+        <button type="button" class="action-default" data-role="add">
+            <?= $escaper->escapeHtml(__('Add delivery window')) ?>
+        </button>
+    </fieldset>
+    <p class="kk-delivery-editor__validation" data-role="status" aria-live="polite" hidden></p>
+    <details class="kk-delivery-editor__source" open>
+        <summary><?= $escaper->escapeHtml(__('Edit or import windows as text')) ?></summary>
+        <?= /* @noEscape */ $sourceHtml ?>
+    </details>
+    <template data-role="row-template">
+        <fieldset class="kk-delivery-editor__row">
+            <legend data-role="legend"></legend>
+            <div class="kk-delivery-editor__times">
+                <label><?= $escaper->escapeHtml(__('Start')) ?>
+                    <input class="admin__control-text" type="time" data-role="start" step="60">
+                </label>
+                <label><?= $escaper->escapeHtml(__('End')) ?>
+                    <input class="admin__control-text" type="time" data-role="end" step="60">
+                </label>
+                <label><?= $escaper->escapeHtml(__('Order limit')) ?>
+                    <input class="admin__control-text" type="text" inputmode="numeric" data-role="limit"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('Unlimited')) ?>">
+                </label>
+            </div>
+            <fieldset class="kk-delivery-editor__weekdays">
+                <legend><?= $escaper->escapeHtml(__('Weekdays')) ?></legend>
+                <label class="kk-delivery-editor__all-days">
+                    <input type="checkbox" data-role="all-days">
+                    <?= $escaper->escapeHtml(__('All delivery weekdays')) ?>
+                </label>
+                <div class="kk-delivery-editor__days" data-role="days">
+                    <?php foreach ($weekdays as $position => [$shortName, $fullName]): ?>
+                        <label title="<?= $escaper->escapeHtmlAttr($fullName) ?>">
+                            <input type="checkbox" value="<?= (int)$position + 1 ?>" data-role="day"
+                                   aria-label="<?= $escaper->escapeHtmlAttr($fullName) ?>">
+                            <span><?= $escaper->escapeHtml($shortName) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
+            <button type="button" class="action-default kk-delivery-editor__remove" data-role="remove">
+                <?= $escaper->escapeHtml(__('Remove window')) ?>
+            </button>
+        </fieldset>
+    </template>
+</div>

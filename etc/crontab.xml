@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="kramkit_delivery_date_purge_holds" instance="KramKit\DeliveryDate\Cron\PurgeHolds" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_delivery_date_send_changes" instance="KramKit\DeliveryDate\Cron\SendDeliveryChanges" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_delivery_date_send_reminders" instance="KramKit\DeliveryDate\Cron\SendReminders" method="execute">
+            <schedule>*/5 * * * *</schedule>
+        </job>
+    </group>
+</config>

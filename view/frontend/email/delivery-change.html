@@ -1,0 +1,18 @@
+<!--@subject {{trans "Your delivery date has been updated"}} @-->
+<!--@vars {
+"var order_number":"Order Number",
+"var delivery_date":"New Delivery Date",
+"var delivery_slot":"New Delivery Window",
+"var delivery_timezone":"Delivery Time Zone"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<p>{{trans "The delivery schedule for your order has been updated."}}</p>
+<p>{{trans "Order number"}} <strong>{{var order_number|escape}}</strong></p>
+<p>{{trans "Delivery date"}} <strong>{{var delivery_date|escape}}</strong></p>
+{{depend delivery_slot}}
+<p>{{trans "Delivery window"}} <strong>{{var delivery_slot|escape}}</strong></p>
+{{/depend}}
+<p>{{trans "Time zone"}} <strong>{{var delivery_timezone|escape}}</strong></p>
+
+{{template config_path="design/email/footer_template"}}

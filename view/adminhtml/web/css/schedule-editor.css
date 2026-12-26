@@ -1,0 +1,292 @@
+.kk-delivery-editor [hidden],
+.kk-delivery-preview [hidden] {
+    display: none !important;
+}
+
+.kk-delivery-editor__controls,
+.kk-delivery-editor__weekdays {
+    border: 0;
+    margin: 0;
+    min-inline-size: 0;
+    padding: 0;
+}
+
+.kk-delivery-editor__row {
+    background: #faf9f7;
+    border: 1px solid #d7d2cb;
+    border-radius: 4px;
+    margin: 0 0 1.2rem;
+    min-inline-size: 0;
+    padding: .8rem 1.2rem 1.2rem;
+}
+
+.kk-delivery-editor__row legend,
+.kk-delivery-editor__weekdays legend {
+    color: #302820;
+    font-weight: 600;
+}
+
+.kk-delivery-editor__row > legend {
+    padding: 0 .4rem;
+}
+
+.kk-delivery-editor__custom {
+    margin-bottom: .6rem;
+}
+
+.kk-delivery-editor__custom-window {
+    background: #fff;
+}
+
+.kk-delivery-editor__times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-bottom: 1rem;
+}
+
+.kk-delivery-editor__times label {
+    display: grid;
+    flex: 1 0 8rem;
+    gap: .35rem;
+}
+
+.kk-delivery-editor__times input,
+.kk-delivery-editor__times select {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.kk-delivery-editor__all-days {
+    align-items: center;
+    display: inline-flex;
+    gap: .5rem;
+    margin: .4rem 0;
+}
+
+.kk-delivery-editor__days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: .4rem 0;
+}
+
+.kk-delivery-editor__days label {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #d7d2cb;
+    border-radius: 3px;
+    display: inline-flex;
+    gap: .35rem;
+    padding: .4rem .5rem;
+}
+
+.kk-delivery-editor__all-days input,
+.kk-delivery-editor__days input {
+    margin: 0;
+}
+
+.kk-delivery-editor__remove {
+    margin-top: .6rem;
+}
+
+.kk-delivery-editor__source {
+    margin-top: .8rem;
+}
+
+.kk-delivery-editor__source summary {
+    cursor: pointer;
+    width: fit-content;
+}
+
+.kk-delivery-editor__source textarea {
+    margin-top: .6rem;
+}
+
+.kk-delivery-editor__validation {
+    margin: .7rem 0 0;
+}
+
+.kk-delivery-editor__closures {
+    list-style: none;
+    margin: 0 0 .9rem;
+    padding: 0;
+}
+
+.kk-delivery-editor__closures li {
+    align-items: center;
+    background: #faf9f7;
+    border: 1px solid #d7d2cb;
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    justify-content: space-between;
+    margin: 0 0 .4rem;
+    padding: .4rem .6rem;
+}
+
+.kk-delivery-preview {
+    background: #faf9f7;
+    border: 1px solid #d7d2cb;
+    border-radius: 4px;
+    margin: 1.4rem 0 0;
+    padding: 1.4rem;
+}
+
+.kk-delivery-preview h3 {
+    margin: 0 0 .5rem;
+}
+
+.kk-delivery-preview h4 {
+    margin-top: 0;
+}
+
+.kk-delivery-preview__toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-bottom: 1rem;
+}
+
+.kk-delivery-preview__toolbar label,
+.kk-delivery-preview__summary {
+    font-weight: 600;
+}
+
+.kk-delivery-preview__sample {
+    margin-bottom: 1rem;
+}
+
+.kk-delivery-preview__sample-field label {
+    display: block;
+    margin-bottom: .4rem;
+}
+
+.kk-delivery-preview__sample-field input {
+    width: 12rem;
+}
+
+.kk-delivery-preview__status:empty {
+    display: none;
+}
+
+.kk-delivery-preview__status--sr-only {
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.kk-delivery-preview__status--error {
+    color: #982316;
+}
+
+.kk-delivery-preview__notice,
+.kk-delivery-preview__impact {
+    background: #fff;
+    border-inline-start: 3px solid #977341;
+    padding: .8rem 1rem;
+}
+
+.kk-delivery-preview__impact {
+    margin: 0 0 1.2rem;
+}
+
+.kk-delivery-preview__impact p,
+.kk-delivery-preview__impact ul {
+    margin-bottom: 0;
+}
+
+.kk-delivery-preview__impact ul {
+    padding-inline-start: 2rem;
+}
+
+.kk-delivery-preview__service {
+    background: #f4f7fa;
+    border-inline-start: .35rem solid #2472a4;
+    margin-block: 1rem;
+    padding: 1.2rem 1.6rem;
+}
+
+.kk-delivery-preview__toggle {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    font-weight: 600;
+    gap: .75rem;
+}
+
+.kk-delivery-preview__service p {
+    margin: 1.2rem 0;
+}
+
+.kk-delivery-preview__fields {
+    display: grid;
+    gap: 1rem 1.6rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+}
+
+.kk-delivery-preview__fields > label {
+    display: grid;
+    gap: .4rem;
+    min-width: 0;
+}
+
+.kk-delivery-preview__fields > label > * {
+    min-width: 0;
+    width: 100%;
+}
+
+.kk-delivery-preview__items {
+    grid-column: 1 / -1;
+}
+
+.kk-delivery-preview__explanation {
+    background: #eef6fb;
+    padding: 1rem 1.4rem;
+}
+
+.kk-delivery-preview__scroll {
+    max-height: 38rem;
+    overflow: auto;
+}
+
+.kk-delivery-preview__dates .data-grid-th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.kk-delivery-preview__dates tbody th {
+    border: 1px solid #d6d6d6;
+    font-weight: 600;
+    padding: .9rem 1rem;
+    text-align: start;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.kk-delivery-preview__badge {
+    background: #eee9e3;
+    border-radius: 3px;
+    color: #3e342b;
+    display: inline-block;
+    padding: .2rem .5rem;
+}
+
+.kk-delivery-preview__badge--available {
+    background: #edf5e8;
+    color: #24451d;
+}
+
+.kk-delivery-preview__special-date {
+    display: block;
+    font-size: 1.2rem;
+    margin-top: .3rem;
+}

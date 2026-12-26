@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="kramkit_deliverydate" translate="label" sortOrder="850" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>KramKit Delivery Date</label>
+            <tab>sales</tab>
+            <resource>KramKit_DeliveryDate::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Delivery schedule</label>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="required" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Require Delivery Date</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="allow_note" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allow Delivery Note</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="methods" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Shipping Methods</label>
+                    <comment>Comma-separated carrier_method codes. Leave blank for all methods.</comment>
+                </field>
+                <field id="weekdays" translate="label" type="multiselect" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Delivery Weekdays</label>
+                    <source_model>KramKit\DeliveryDate\Model\Config\Weekdays</source_model>
+                    <backend_model>KramKit\DeliveryDate\Model\Config\Settings</backend_model>
+                    <can_be_empty>1</can_be_empty>
+                </field>
+                <field id="blackouts" translate="label comment" type="textarea" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Blackout Dates</label>
+                    <frontend_model>KramKit\DeliveryDate\Block\Adminhtml\Config\ScheduleEditor</frontend_model>
+                    <comment>Enter dates or inclusive ranges. Use YYYY-MM-DD once or MM-DD every year. A yearly range such as 12-24..01-02 spans New Year.</comment>
+                </field>
+                <field id="slots" translate="label comment" type="textarea" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Delivery Windows</label>
+                    <frontend_model>KramKit\DeliveryDate\Block\Adminhtml\Config\ScheduleEditor</frontend_model>
+                    <comment>Enter one window per line, such as 09:00-12:00|8|1,2,3,4,5. The last two fields set the order limit and weekdays (Monday is 1). Both are optional. Leave the entire field blank for date-only delivery.</comment>
+                </field>
+                <field id="lead_days" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Lead Time</label>
+                    <comment>Allow 0 to 90 working days for preparation. A value of 0 allows same-day delivery before the cutoff.</comment>
+                </field>
+                <field id="horizon" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Booking Horizon</label>
+                    <comment>Calendar days including today, from 1 to 90.</comment>
+                </field>
+                <field id="cutoff" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Daily Cutoff</label>
+                    <comment>HH:MM in the store timezone, or blank for no cutoff.</comment>
+                </field>
+                <field id="day_limit" translate="label comment" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Daily Capacity</label>
+                    <comment>From 0 to 100000 orders. Zero means unlimited.</comment>
+                </field>
+                <field id="weekday_limits" translate="label comment" type="textarea" sortOrder="112" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Weekday stop limits</label>
+                    <comment>Enter one weekday and stop limit per line. Use 1|20 for 20 stops on Mondays or 6|8 for eight on Saturdays. Zero removes the daily limit. Special dates with an explicit limit take priority.</comment>
+                </field>
+                <field id="special_dates" translate="label comment" type="textarea" sortOrder="115" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Special Dates</label>
+                    <frontend_model>KramKit\DeliveryDate\Block\Adminhtml\Config\ScheduleEditor</frontend_model>
+                    <comment>Open an extra day or replace its hours or quota. Blackout dates still take precedence. Try 2027-05-09|18|09:00-12:00@6,13:00-16:00@12.</comment>
+                </field>
+                <field id="schedule_preview" translate="label" type="note" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Schedule Preview</label>
+                    <frontend_model>KramKit\DeliveryDate\Block\Adminhtml\Config\Preview</frontend_model>
+                </field>
+            </group>
+            <group id="operations" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Routes, capacity and order changes</label>
+                <field id="fleet" translate="label comment" type="text" sortOrder="10" showInDefault="0" showInWebsite="0" showInStore="1">
+                    <label>Calendar Owner</label>
+                    <comment>Leave blank for this store view. To share one timetable and capacity, enter the owner store view code. Both views must use the same time zone.</comment>
+                </field>
+                <field id="load_limits" translate="label comment" type="textarea" sortOrder="12" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Vehicle and service limits</label>
+                    <comment>Set on the calendar owner. Enter day or a time window, maximum weight in the owner’s store unit and available minutes. Optional last field lists ISO weekdays. Try day|500|480 and 09:00-12:00|250|180|1,3,5. Use * for all windows. Zero means unlimited. Leave blank to disable. Review existing bookings with kramkit:delivery:measure when enabling this feature.</comment>
+                </field>
+                <field id="handling_times" translate="label comment" type="textarea" sortOrder="14" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Handling minutes</label>
+                    <comment>Set on the calendar owner. Use *|10 for ten minutes per stop and SOFA-*|15 for fifteen additional minutes per matching item. Enter one rule per line.</comment>
+                </field>
+                <field id="hold_minutes" translate="label comment" type="text" sortOrder="16" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Checkout Hold Minutes</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-0-30</validate>
+                    <comment>Set on the calendar owner. Use 0 to disable or 1 to 30 whole minutes. A temporary hold starts after an eligible shipping choice with limited capacity is successfully saved. Changes keep the original expiry. The store checks availability again at order placement.</comment>
+                </field>
+                <field id="routes" translate="label comment" type="textarea" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Delivery Routes</label>
+                    <comment>First match wins. Enter method | country | postcode prefix | minimum lead days | ISO weekdays | window starts | cutoff. For example, flatrate_flatrate|US|78|2|1,3,5|09:00,14:00|12:00. Use * for any value except lead days. Last three fields are optional.</comment>
+                </field>
+                <field id="products" translate="label comment" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Preparation</label>
+                    <comment>Enter one SKU or prefix followed by working days per line. For example, SOFA-*|4 or TABLE-10|2. The longest preparation time applies.</comment>
+                </field>
+                <field id="group_schedules" translate="label comment" type="textarea" sortOrder="32" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Customer group schedules</label>
+                    <comment>Enter group ID|lead days|weekdays|window starts|cutoff. Use 0 for guests or * as fallback. For example, 2|1|1,3,5|09:00,14:00|13:00 gives group 2 Monday, Wednesday and Friday service. The preview lists your group IDs.</comment>
+                </field>
+                <field id="item_schedules" translate="label comment" type="textarea" sortOrder="34" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Item schedules</label>
+                    <comment>Enter SKU|lead days|weekdays|window starts|cutoff. Try FRESH-*|1|2,4|09:00|12:00 for Tuesday and Thursday mornings. Each item uses its exact SKU rule or the longest matching prefix, then *. Every item, the group and the route must fit the same delivery.</comment>
+                </field>
+                <field id="estimate_method" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Estimated Delivery Method</label>
+                    <comment>Enter a full shipping method code to show the earliest available date on product and cart pages. Leave blank to disable estimates.</comment>
+                </field>
+                <field id="customer_changes" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allow Customer Rescheduling</label>
+                    <comment>Signed-in customers can change their own unshipped orders within the deadline.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="deadline" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Change Deadline in Hours</label>
+                    <comment>Set 0 to 720 hours before the original window begins. Date-only delivery starts at local midnight.</comment>
+                </field>
+                <field id="notify" translate="label comment" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Email Delivery Changes</label>
+                    <comment>Queue a confirmation for the customer after a successful change. Requires Magento cron.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="reminders" translate="label comment" type="select" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Email Delivery Reminders</label>
+                    <comment>Send a reminder with a one-time reply code to customers with eligible unshipped orders. Requires Magento cron.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="reminder_days" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Reminder Days Before Delivery</label>
+                    <comment>From 1 to 7 calendar days before the scheduled delivery date.</comment>
+                </field>
+                <field id="reminder_time" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Reminder Send Time</label>
+                    <comment>Earliest send time on the reminder day. Enter HH:MM in the store time zone, for example 09:00.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

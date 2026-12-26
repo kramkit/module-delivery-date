@@ -1,0 +1,346 @@
+<?php
+/** @var \KramKit\DeliveryDate\Block\Adminhtml\Dispatch $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$day = $block->day();
+if (isset($day['error'])): ?>
+    <div class="message message-error"><?= $escaper->escapeHtml($day['error']) ?></div>
+    <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $escaper->escapeHtml(__('Reset filters')) ?></a>
+    <?php return; ?>
+<?php endif;
+$filter = ['store' => $day['store'], 'date' => $day['date']];
+$pagination = $day['pagination'];
+$total = $pagination['total'];
+$affectedDates = count($day['upcomingConflicts']);
+$canPlan = $total && $block->canPlan();
+$planFrom = $day['planFrom'] ?? '';
+$planThrough = $day['planThrough'] ?? '';
+$showPlanner = $canPlan && $planFrom !== '' && $planThrough !== '';
+$batchLimit = \KramKit\DeliveryDate\Model\Recovery\Request::MAX_ORDERS;
+$reminderCounts = $day['reminderCounts'];
+$showReminders = (bool)array_diff_key($reminderCounts, ['none' => true]);
+$reminderLabels = $showReminders ? $block->reminderLabels() : [];
+?>
+<section class="kk-dispatch"
+         <?php if ($showPlanner): ?>data-mage-init='{"KramKit_DeliveryDate/js/recovery":{}}'<?php endif; ?>>
+    <form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>" class="kk-dispatch-filters">
+        <label><?= $escaper->escapeHtml(__('Calendar for store view')) ?>
+            <select name="store" class="admin__control-select">
+                <?php foreach ($day['views'] as $id => $label): ?>
+                    <option value="<?= (int)$id ?>" <?= $day['store'] === $id ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label><?= $escaper->escapeHtml(__('Delivery date')) ?>
+            <input class="admin__control-text" type="date" required name="date" value="<?= $escaper->escapeHtmlAttr($day['date']) ?>"/>
+        </label>
+        <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Show schedule')) ?></button>
+        <?php if ($block->canExport() && $total): ?>
+            <a class="action-secondary" href="<?= $escaper->escapeUrl($block->getUrl('*/*/export', $filter)) ?>">
+                <?= $escaper->escapeHtml(__('Export calendar (.ics)')) ?>
+            </a>
+        <?php endif; ?>
+    </form>
+    <?php if ($day['upcomingHelp']): ?>
+        <details class="kk-dispatch-conflicts kk-reminder-upcoming" open>
+            <summary>
+                <?= $escaper->escapeHtml(__('Upcoming delivery help requests')) ?>
+                <?php $requests = array_sum($day['upcomingHelp']); ?>
+                <span><?= $escaper->escapeHtml($requests === 1 ? __('1 open request') : __('%1 open requests', $requests)) ?></span>
+            </summary>
+            <ul>
+                <?php foreach ($day['upcomingHelp'] as $date => $count): ?>
+                    <li>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', [
+                            'date' => $date, '_fragment' => 'kk-delivery-reminders',
+                        ] + $filter)) ?>" <?= $date === $day['date'] ? 'aria-current="date"' : '' ?>>
+                            <?= $escaper->escapeHtml($count === 1 ? __('%1 (%2 request)', $date, $count)
+                                : __('%1 (%2 requests)', $date, $count)) ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </details>
+    <?php endif; ?>
+    <nav class="kk-dispatch-nav" aria-label="<?= $escaper->escapeHtmlAttr(__('Delivery day')) ?>">
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['date' => $day['previous']] + $filter)) ?>"><?= $escaper->escapeHtml(__('Previous day')) ?></a>
+        <h2><?= $escaper->escapeHtml($day['date'] . ' · ' . $day['timezone']) ?></h2>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['date' => $day['next']] + $filter)) ?>"><?= $escaper->escapeHtml(__('Next day')) ?></a>
+    </nav>
+    <nav class="kk-week" aria-label="<?= $escaper->escapeHtmlAttr(__('Week of selected delivery')) ?>">
+        <?php $names = [__('Mon'), __('Tue'), __('Wed'), __('Thu'), __('Fri'), __('Sat'), __('Sun')]; ?>
+        <?php foreach (array_values($day['week']) as $i => $summary): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['date' => $summary['date']] + $filter)) ?>"
+               <?= $summary['date'] === $day['date'] ? 'aria-current="date"' : '' ?>>
+                <span><?= $escaper->escapeHtml($names[$i] . ' ' . substr($summary['date'], 5)) ?></span>
+                <strong><?= $escaper->escapeHtml($summary['limit']
+                    ? __('Stops booked %1 / %2', $summary['used'], $summary['limit']) : __('%1 booked', $summary['used'])) ?></strong>
+                <?php if ($summary['holds']): ?>
+                    <small><?= $escaper->escapeHtml($summary['holds'] === 1
+                        ? __('1 temporary hold') : __('%1 temporary holds', $summary['holds'])) ?></small>
+                <?php endif; ?>
+                <?php if ($summary['review']): ?>
+                    <em><?= $escaper->escapeHtml(__('Review')) ?></em>
+                <?php elseif (!$summary['open']): ?>
+                    <small><?= $escaper->escapeHtml(__('Closed')) ?></small>
+                <?php elseif ($summary['special']): ?>
+                    <small><?= $escaper->escapeHtml(__('Special hours')) ?></small>
+                <?php endif; ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <details class="kk-dispatch-conflicts">
+        <summary>
+            <?= $escaper->escapeHtml(__('Upcoming conflicts')) ?>
+            <span><?= $escaper->escapeHtml($affectedDates === 1
+                ? __('1 affected date') : __('%1 affected dates', $affectedDates)) ?></span>
+        </summary>
+        <p><?= $escaper->escapeHtml(__('Booked dates from %1 through %2 (%3).',
+            $day['reviewFrom'], $day['reviewThrough'], $day['timezone'])) ?></p>
+        <?php if (!$day['upcomingConflicts']): ?>
+            <p><?= $escaper->escapeHtml(__('No upcoming bookings need timetable or capacity review.')) ?></p>
+        <?php else: ?>
+            <ul class="kk-dispatch-conflict-dates">
+                <?php foreach ($day['upcomingConflicts'] as $date => $issues): ?>
+                    <li>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['date' => $date] + $filter)) ?>"
+                            <?= $date === $day['date'] ? 'aria-current="date"' : '' ?>>
+                            <?= $escaper->escapeHtml($date) ?>
+                        </a>
+                        <ul>
+                            <?php foreach ($issues as $issue):
+                                $used = $issue['used'];
+                                $limit = $issue['limit'] ?? null;
+                                $slot = $issue['slot'] ?? null;
+                                $scope = match ($slot) {
+                                    null => __('Day total'),
+                                    '' => __('Date only'),
+                                    default => __('Window %1', $slot),
+                                };
+                                $message = match ($issue['type']) {
+                                    'date_missing' => __('This local date does not exist (%1 booked).', $used),
+                                    'blackout' => __('Blackout date (%1 booked).', $used),
+                                    'closed_weekday' => __('Delivery is closed on this weekday (%1 booked).', $used),
+                                    'clock_gap' => __('A clock change makes %1 unavailable (%2 booked).', $slot, $used),
+                                    'window_required' => __('A delivery window is now required (%1 booked date only).', $used),
+                                    'window_removed' => __('Window %1 is no longer offered (%2 booked).', $slot, $used),
+                                    'missing' => __('%1 booked without weight or service time measurements.', $used),
+                                    'stops' => __('%1 exceeds the stop limit (%2 booked / %3 allowed).',
+                                        $scope, $used, $limit),
+                                    'mass' => __('%1 exceeds the weight limit (%2 / %3 %4).',
+                                        $scope, $used, $limit, $issue['unit']),
+                                    'minutes' => __('%1 exceeds the service time limit (%2 / %3 min).',
+                                        $scope, $used, $limit),
+                                };
+                                ?>
+                                <li><?= $escaper->escapeHtml($message) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </details>
+    <?php if ($day['missing']): ?>
+        <p class="message message-warning">
+            <?= $escaper->escapeHtml(__('%1 bookings need measurement. Review them with kramkit:delivery:measure before offering the affected capacity.', $day['missing'])) ?>
+        </p>
+    <?php endif; ?>
+    <?php if ($day['holds']): ?>
+        <p><?= $escaper->escapeHtml(__('Remaining capacity includes active checkout holds. Reload to check for expired holds.')) ?></p>
+    <?php endif; ?>
+    <div class="kk-dispatch-usage">
+        <?php $sections = [[__('Day total'), $day]]; ?>
+        <?php foreach ($day['windows'] as $id => $window): ?>
+            <?php $sections[] = [$id ?: __('Date only'), $window]; ?>
+        <?php endforeach; ?>
+        <?php foreach ($sections as [$title, $summary]): ?>
+            <section class="kk-usage-card">
+                <h3><?= $escaper->escapeHtml($title) ?></h3>
+                <strong><?= $escaper->escapeHtml($summary['limit']
+                    ? __('Stops booked %1 of %2', $summary['used'], $summary['limit'])
+                    : ($summary['used'] === 1 ? __('1 stop booked') : __('%1 stops booked', $summary['used']))) ?></strong>
+                <?php if ($summary['holds']): ?>
+                    <p><?= $escaper->escapeHtml($summary['holds'] === 1
+                        ? __('1 temporary hold') : __('%1 temporary holds', $summary['holds'])) ?></p>
+                <?php endif; ?>
+                <?php if ($summary['warning']): ?>
+                    <em><?= $escaper->escapeHtml(__('Review schedule')) ?></em>
+                <?php endif; ?>
+                <?php foreach ($summary['occupied_metrics'] as $type => $metric): ?>
+                    <div class="kk-resource">
+                        <span><?= $escaper->escapeHtml($type === 'mass' ? __('Vehicle load') : __('Service time')) ?></span>
+                        <b><?= $escaper->escapeHtml(($metric['limit'] === null
+                            ? $metric['used'] : $metric['used'] . ' / ' . $metric['limit']) . ' ' . $metric['unit']) ?></b>
+                        <?php if ($metric['limit'] !== null): ?>
+                            <progress max="100" value="<?= (int)$metric['percent'] ?>"
+                                      aria-label="<?= $escaper->escapeHtmlAttr($type === 'mass'
+                                          ? __('Weight used') : __('Time used')) ?>"></progress>
+                        <?php endif; ?>
+                        <?php if ($metric['over']): ?>
+                            <em><?= $escaper->escapeHtml(__('Over limit')) ?></em>
+                        <?php elseif ($summary['occupied_missing']): ?>
+                            <small><?= $escaper->escapeHtml(__('Partial measurement')) ?></small>
+                        <?php elseif ($metric['remaining'] !== null): ?>
+                            <small><?= $escaper->escapeHtml(__('%1 %2 remaining', $metric['remaining'], $metric['unit'])) ?></small>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </section>
+        <?php endforeach; ?>
+    </div>
+    <?php if ($showReminders): ?>
+        <section class="kk-reminder-day" id="kk-delivery-reminders" aria-labelledby="kk-reminder-heading">
+            <h3 id="kk-reminder-heading"><?= $escaper->escapeHtml(__('Delivery reminders')) ?></h3>
+            <ul>
+                <?php foreach ($reminderLabels as $status => $label): ?>
+                    <?php if (isset($reminderCounts[$status])): ?>
+                        <li><strong><?= (int)$reminderCounts[$status] ?></strong> <?= $escaper->escapeHtml($label) ?></li>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </ul>
+            <?php if ($canPlan && isset($reminderCounts['help'])): ?>
+                <p id="kk-reminder-contact-help"><?= $escaper->escapeHtml(__('Contact the shopper first. Marking them as contacted only records follow-up. Changing the delivery or emailing the shopper requires a separate action.')) ?></p>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+    <?php if (!$total): ?>
+        <p><?= $escaper->escapeHtml(__('No deliveries are booked for this day.')) ?></p>
+    <?php else: ?>
+        <nav class="kk-dispatch-nav" id="kk-delivery-orders"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Delivery order pages')) ?>">
+            <?php if ($pagination['page'] > 1): ?>
+                <a rel="prev" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', [
+                    'dd_page' => $pagination['page'] - 1, '_fragment' => 'kk-delivery-orders',
+                ] + $filter)) ?>"><?= $escaper->escapeHtml(__('Previous orders')) ?></a>
+            <?php endif; ?>
+            <p><?= $escaper->escapeHtml(__('Orders %1–%2 of %3 for this day · Page %4 of %5',
+                $pagination['from'], $pagination['through'], $total, $pagination['page'], $pagination['pages'])) ?></p>
+            <?php if ($pagination['page'] < $pagination['pages']): ?>
+                <a rel="next" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', [
+                    'dd_page' => $pagination['page'] + 1, '_fragment' => 'kk-delivery-orders',
+                ] + $filter)) ?>"><?= $escaper->escapeHtml(__('Next orders')) ?></a>
+            <?php endif; ?>
+        </nav>
+        <p><?= $escaper->escapeHtml(__('Capacity, reminders and follow-up totals cover the entire day. The order list and selections apply to this page only. Changing pages clears your selections.')) ?></p>
+        <?php $headings = [__('Delivery window'), __('Order'), __('Store view'), __('Shipping method')];
+        if ($day['hasLoad']) {
+            $headings[] = __('Weight and time');
+        }
+        $headings[] = __('Status');
+        if ($showReminders) {
+            $headings[] = __('Reminder');
+        }
+        $headings[] = __('Packing');
+        ?>
+        <?php if ($showPlanner): ?>
+            <form id="kk-delivery-plan" class="kk-recovery-plan" method="post"
+                  action="<?= $escaper->escapeUrl($block->getUrl('*/*/plan')) ?>"
+                  aria-labelledby="kk-delivery-plan-heading">
+                <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                <input type="hidden" name="store" value="<?= (int)$day['store'] ?>"/>
+                <input type="hidden" name="date" value="<?= $escaper->escapeHtmlAttr($day['date']) ?>"/>
+                <h3 id="kk-delivery-plan-heading"><?= $escaper->escapeHtml(__('Plan delivery changes')) ?></h3>
+                <p id="kk-delivery-selection-help"><?= $escaper->escapeHtml(__('Select up to %1 orders on this page and choose a date range for the preview. Reviewing suggestions leaves existing bookings in place.', $batchLimit)) ?></p>
+                <div class="kk-recovery-plan-fields">
+                    <label class="kk-recovery-date">
+                        <span><?= $escaper->escapeHtml(__('Search from')) ?></span>
+                        <input class="admin__control-text" type="date" name="from" required
+                               min="<?= $escaper->escapeHtmlAttr($planFrom) ?>"
+                               max="<?= $escaper->escapeHtmlAttr($day['reviewThrough']) ?>"
+                               value="<?= $escaper->escapeHtmlAttr($planFrom) ?>"/>
+                    </label>
+                    <label class="kk-recovery-date">
+                        <span><?= $escaper->escapeHtml(__('Search through')) ?></span>
+                        <input class="admin__control-text" type="date" name="through" required
+                               min="<?= $escaper->escapeHtmlAttr($planFrom) ?>"
+                               max="<?= $escaper->escapeHtmlAttr($day['reviewThrough']) ?>"
+                               value="<?= $escaper->escapeHtmlAttr($planThrough) ?>"/>
+                    </label>
+                    <label class="kk-recovery-check">
+                        <input type="checkbox" name="prefer_same" value="1" checked/>
+                        <span><?= $escaper->escapeHtml(__('Prefer the original delivery window')) ?></span>
+                    </label>
+                </div>
+                <p class="kk-recovery-note"><?= $escaper->escapeHtml(__('Clear the original window preference to search for the earliest available delivery.')) ?></p>
+                <div class="kk-recovery-actions">
+                    <button class="action-secondary" type="submit" data-role="preview-plan"
+                            aria-describedby="kk-delivery-selection-help"><?= $escaper->escapeHtml(__('Preview delivery changes')) ?></button>
+                    <span data-role="selection-count" role="status" hidden
+                          data-limit="<?= (int)$batchLimit ?>"
+                          data-summary="<?= $escaper->escapeHtmlAttr(__('Selected %1 of %2 allowed')) ?>"></span>
+                </div>
+            </form>
+        <?php elseif ($canPlan): ?>
+            <div class="kk-recovery-plan">
+                <h3><?= $escaper->escapeHtml(__('Plan delivery changes')) ?></h3>
+                <p><?= $escaper->escapeHtml(__('There are no later dates within the planning period ending %1.', $day['reviewThrough'])) ?></p>
+            </div>
+        <?php endif; ?>
+        <table class="data-grid">
+            <thead><tr>
+                <?php if ($showPlanner): ?>
+                    <th class="data-grid-th kk-recovery-select" scope="col">
+                        <span data-role="selection-heading"><?= $escaper->escapeHtml(__('Select')) ?></span>
+                        <label class="kk-recovery-check" data-role="selection-all" hidden>
+                            <input type="checkbox" aria-describedby="kk-delivery-selection-help"/>
+                            <span><?= $escaper->escapeHtml(__('Select up to %1 orders', $batchLimit)) ?></span>
+                        </label>
+                    </th>
+                <?php endif; ?>
+                <?php foreach ($headings as $label): ?>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                <?php endforeach; ?>
+            </tr></thead>
+            <tbody>
+                <?php foreach ($day['orders'] as $order): ?>
+                    <tr>
+                        <?php if ($showPlanner): ?>
+                            <td class="kk-recovery-select">
+                                <input type="checkbox" name="orders[]" value="<?= (int)$order['entity_id'] ?>"
+                                       form="kk-delivery-plan"
+                                       aria-label="<?= $escaper->escapeHtmlAttr(__('Select order %1', $order['increment_id'])) ?>"/>
+                            </td>
+                        <?php endif; ?>
+                        <td><?= $escaper->escapeHtml($order['kramkit_delivery_slot'] ?: __('Date only')) ?></td>
+                        <td><a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/view', ['order_id' => $order['entity_id']])) ?>"><?= $escaper->escapeHtml($order['increment_id']) ?></a></td>
+                        <td><?= $escaper->escapeHtml($day['views'][$order['store_id']] ?? '') ?></td>
+                        <td><?= $escaper->escapeHtml($order['shipping_description']) ?></td>
+                        <?php if ($day['hasLoad']): ?>
+                            <td><?= $escaper->escapeHtml($order['work']) ?></td>
+                        <?php endif; ?>
+                        <td><?= $escaper->escapeHtml($order['status']) ?></td>
+                        <?php if ($showReminders): ?>
+                            <td>
+                                <?php $reminderStatus = $order['reminder_status']; ?>
+                                <span<?= $reminderStatus === 'help' ? ' class="kk-reminder-help"' : '' ?>>
+                                    <?= $escaper->escapeHtml($reminderLabels[$reminderStatus]) ?>
+                                </span>
+                                <?php if ($canPlan && $reminderStatus === 'help'): ?>
+                                    <form class="kk-reminder-contact" method="post"
+                                          action="<?= $escaper->escapeUrl($block->getUrl('*/*/resolve')) ?>">
+                                        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                                        <input type="hidden" name="reminder_id" value="<?= (int)$order['reminder_id'] ?>"/>
+                                        <input type="hidden" name="store" value="<?= (int)$day['store'] ?>"/>
+                                        <input type="hidden" name="date" value="<?= $escaper->escapeHtmlAttr($day['date']) ?>"/>
+                                        <button class="action-secondary" type="submit"
+                                                aria-describedby="kk-reminder-contact-help"
+                                                aria-label="<?= $escaper->escapeHtmlAttr(__('Mark contacted for order %1', $order['increment_id'])) ?>">
+                                            <?= $escaper->escapeHtml(__('Mark contacted')) ?>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
+                        <td>
+                            <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/packing', ['order_id' => (int)$order['entity_id']])) ?>">
+                                <?= $escaper->escapeHtml(__('Packing sheet for %1', $order['increment_id'])) ?>
+                            </a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+</section>

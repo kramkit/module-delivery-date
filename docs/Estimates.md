@@ -1,0 +1,13 @@
+# Product and cart delivery estimates
+
+Set **Estimated Delivery Method** under **Stores > Configuration > Sales > KramKit Delivery Date > Routes, capacity and order changes** to the full code for an eligible shipping method. Leave the setting blank to disable the estimate on both pages. Use a method the store expects shoppers to choose for scheduled delivery.
+
+On Luma and Hyvä Theme product pages, shoppers can enter a destination and check the first available date for the displayed product. For a simple physical product, they can also enter a whole quantity from 1 to 100,000. The estimate uses the catalog SKU and weight. The chosen quantity contributes to total vehicle load and handling time when those limits are configured.
+
+The product request uses the current Magento session’s customer group. Cart requests use the group and contents of the active quote. [Customer and item schedules](ServiceRules.md), the timetable, holidays, cutoff, remaining capacity and matching route and product preparation rules affect the date. When vehicle load or item schedules are configured, shoppers can estimate a configurable product, bundle, or other composite product from the cart after selecting their options.
+
+The Luma and Hyvä Theme cart estimate uses the current Magento cart's physical items, quantities and shipping destination. When the destination is incomplete, a visible note explains that the estimate can change once the missing details are known. If the selected country uses optional postal codes, Magento's country configuration determines whether a postcode is needed.
+
+Both surfaces use the configured estimate method. Checkout uses the actual shipping method and confirms current availability. Estimates have no effect on capacity. A shopper with an active cart hold can still see that capacity in their own estimate. Other carts see the remaining capacity. Leaving the method blank removes the widget and its script after cache refresh. Standard Magento full-page cache stores only the public widget markup. The widget retrieves dates through a form-key-protected POST response marked `private, no-store`.
+
+To verify a store setup, compare a product estimate and a cart with the same items, quantities and destination. When vehicle load rules apply, try a quantity that exceeds the available capacity on the first date. Add an item with longer preparation time to confirm the cart reflects it. Repeat with a postcode prefix subject to a stricter route rule, with no postcode, and with the first date at capacity. Warm the product page cache as a guest before checking a second shopper's cart session. Confirm that disabling the estimate method removes the widget after the normal configuration and page-cache refresh.

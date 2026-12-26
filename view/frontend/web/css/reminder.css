@@ -1,0 +1,157 @@
+.kramkit-reminder-page {
+    margin: 0;
+    background: #edf3f8;
+    color: #162940;
+    font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.kramkit-reminder,
+.kramkit-reminder * {
+    box-sizing: border-box;
+}
+
+.kramkit-reminder {
+    inline-size: min(100% - 2rem, 39rem);
+    margin: clamp(1rem, 6vw, 4rem) auto;
+    overflow-wrap: anywhere;
+    border: 1px solid #c4d2df;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 0.75rem 2rem rgb(22 41 64 / 9%);
+}
+
+.kramkit-reminder__intro,
+.kramkit-reminder__body {
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+.kramkit-reminder__intro {
+    border-radius: calc(1.25rem - 1px) calc(1.25rem - 1px) 0 0;
+    background: #142d49;
+    color: #fff;
+}
+
+.kramkit-reminder h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 5vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.kramkit-reminder__intro p {
+    margin: 0.75rem 0 0;
+    color: #e2eef7;
+}
+
+.kramkit-reminder__code label,
+.kramkit-reminder legend {
+    display: block;
+    padding: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.kramkit-reminder__code p {
+    margin: 0.25rem 0 0.65rem;
+    color: #405670;
+}
+
+.kramkit-reminder__code input {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #7389a0;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: inherit;
+    font: 1rem/1.45 ui-monospace, monospace;
+    letter-spacing: 0.035em;
+}
+
+.kramkit-reminder fieldset {
+    display: grid;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    margin: 1.5rem 0;
+    padding: 0.6rem 0 0;
+    border: 0;
+}
+
+.kramkit-reminder__choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #7389a0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.kramkit-reminder__choice input {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    accent-color: #075680;
+}
+
+.kramkit-reminder__choice:hover,
+.kramkit-reminder__choice:has(input:checked) {
+    border-color: #075680;
+    background: #edf7fd;
+}
+
+.kramkit-reminder button {
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: #075680;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.kramkit-reminder button:hover {
+    background: #063a57;
+}
+
+.kramkit-reminder :focus-visible {
+    outline: 3px solid #075680;
+    outline-offset: 3px;
+}
+
+.kramkit-reminder__notice {
+    margin: 0 0 1.5rem;
+    padding: 1rem;
+    border: 1px solid currentColor;
+    border-radius: 0.5rem;
+}
+
+.kramkit-reminder__notice h2 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.kramkit-reminder__notice p {
+    margin: 0.25rem 0 0;
+}
+
+.kramkit-reminder__notice.is-success {
+    background: #eef8f2;
+    color: #185c3d;
+}
+
+.kramkit-reminder__notice.is-error {
+    background: #fff2ef;
+    color: #8a2923;
+}
+
+.kramkit-reminder__note {
+    margin: 1.5rem 0 0;
+    color: #405670;
+    font-size: 0.9375rem;
+}

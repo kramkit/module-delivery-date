@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="quote" resource="checkout">
+        <column xsi:type="text" name="kramkit_delivery_selection" nullable="true" comment="Delivery Selection and Shipping Context"/>
+    </table>
+    <table name="sales_order" resource="sales">
+        <column xsi:type="bigint" name="kramkit_delivery_mass" nullable="true" unsigned="true" comment="Booked Weight in Trillionths of a Kilogram"/>
+        <column xsi:type="bigint" name="kramkit_delivery_minutes" nullable="true" unsigned="true" comment="Booked Handling Minutes"/>
+        <column xsi:type="int" name="kramkit_delivery_revision" nullable="false" unsigned="true" default="0" comment="Delivery Change Revision"/>
+        <column xsi:type="date" name="kramkit_delivery_date" nullable="true" comment="Local Delivery Date"/>
+        <column xsi:type="varchar" name="kramkit_delivery_slot" length="11" nullable="true" comment="Local Delivery Window"/>
+        <column xsi:type="varchar" name="kramkit_delivery_timezone" length="64" nullable="true" comment="Delivery Time Zone"/>
+        <column xsi:type="varchar" name="kramkit_delivery_note" length="250" nullable="true" comment="Delivery Instructions"/>
+        <index referenceId="IDX_54DEFBADDDB4EFAAF87F1B076EF61D2A" indexType="btree">
+            <column name="store_id"/>
+            <column name="kramkit_delivery_date"/>
+            <column name="kramkit_delivery_slot"/>
+            <column name="state"/>
+            <column name="kramkit_delivery_mass"/>
+            <column name="kramkit_delivery_minutes"/>
+        </index>
+    </table>
+    <table name="sales_order_grid" resource="sales">
+        <column xsi:type="date" name="kramkit_delivery_date" nullable="true" comment="Local Delivery Date"/>
+        <column xsi:type="varchar" name="kramkit_delivery_slot" length="11" nullable="true" comment="Local Delivery Window"/>
+        <index referenceId="SALES_ORDER_GRID_KRAMKIT_DELIVERY_DATE" indexType="btree">
+            <column name="kramkit_delivery_date"/>
+        </index>
+    </table>
+    <table name="kramkit_delivery_hold" resource="sales" engine="innodb" comment="Temporary Checkout Delivery Holds">
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="false" comment="Quote ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Quote Store View"/>
+        <column xsi:type="date" name="delivery_date" nullable="false" comment="Local Delivery Date"/>
+        <column xsi:type="varchar" name="delivery_slot" length="11" nullable="false" comment="Local Delivery Window"/>
+        <column xsi:type="bigint" name="mass" unsigned="true" nullable="true" comment="Held Weight in Trillionths of a Kilogram"/>
+        <column xsi:type="bigint" name="minutes" unsigned="true" nullable="true" comment="Held Handling Minutes"/>
+        <column xsi:type="bigint" name="expires_at" unsigned="true" nullable="false" comment="Expiry in Unix Seconds UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="quote_id"/></constraint>
+        <index referenceId="KRAMKIT_DELIVERY_HOLD_STORE_ID_DELIVERY_DATE_DELIVERY_SLOT" indexType="btree">
+            <column name="store_id"/><column name="delivery_date"/><column name="delivery_slot"/>
+        </index>
+        <index referenceId="KRAMKIT_DELIVERY_HOLD_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+    <table name="kramkit_delivery_change" resource="sales" engine="innodb" comment="Delivery Change History">
+        <column xsi:type="int" name="change_id" identity="true" unsigned="true" nullable="false" comment="Change ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="New Revision"/>
+        <column xsi:type="varchar" name="actor" length="12" nullable="false" comment="Actor Type"/>
+        <column xsi:type="int" name="actor_id" unsigned="true" nullable="false" comment="Actor ID"/>
+        <column xsi:type="date" name="old_date" nullable="false" comment="Previous Local Date"/>
+        <column xsi:type="varchar" name="old_slot" length="11" nullable="true" comment="Previous Time"/>
+        <column xsi:type="date" name="new_date" nullable="false" comment="New Local Date"/>
+        <column xsi:type="varchar" name="new_slot" length="11" nullable="true" comment="New Time"/>
+        <column xsi:type="varchar" name="timezone" length="64" nullable="false" comment="Store Time Zone"/>
+        <column xsi:type="varchar" name="reason" length="250" nullable="false" comment="Reason for Change"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Change Time"/>
+        <column xsi:type="varchar" name="notice" length="12" nullable="false" default="off" comment="Email State"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" default="0" nullable="false" comment="Email Attempts"/>
+        <column xsi:type="timestamp" name="next_attempt" nullable="true" on_update="false" comment="Retry After"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="change_id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_DELIVERY_CHANGE_ORDER_ID_REVISION">
+            <column name="order_id"/><column name="revision"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_DELIVERY_CHANGE_ORDER_ID_SALES_ORDER_ENTITY_ID"
+            table="kramkit_delivery_change" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_DELIVERY_CHANGE_NOTICE_NEXT_ATTEMPT" indexType="btree">
+            <column name="notice"/><column name="next_attempt"/>
+        </index>
+    </table>
+    <table name="kramkit_delivery_reminder" resource="sales" engine="innodb" comment="Delivery Reminder and Customer Reply">
+        <column xsi:type="int" name="reminder_id" identity="true" unsigned="true" nullable="false" comment="Reminder ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Appointment Revision"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Order Store View"/>
+        <column xsi:type="date" name="delivery_date" nullable="false" comment="Local Delivery Date"/>
+        <column xsi:type="varchar" name="delivery_slot" length="11" nullable="true" comment="Local Delivery Window"/>
+        <column xsi:type="varchar" name="timezone" length="64" nullable="false" comment="Store Time Zone"/>
+        <column xsi:type="varchar" name="notice" length="12" nullable="false" comment="Email State"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" comment="Preparation Attempts"/>
+        <column xsi:type="datetime" name="next_attempt" nullable="true" comment="Retry or Claim Expiration UTC"/>
+        <column xsi:type="datetime" name="sent_at" nullable="true" comment="Email Handoff UTC"/>
+        <column xsi:type="varchar" name="code_hash" length="64" nullable="true" comment="One-Time Reply Digest"/>
+        <column xsi:type="varchar" name="recipient_tag" length="64" nullable="true" comment="Recipient Binding"/>
+        <column xsi:type="datetime" name="expires_at" nullable="true" comment="Reply Deadline UTC"/>
+        <column xsi:type="varchar" name="reply" length="12" nullable="true" comment="Customer Response or Follow-Up State"/>
+        <column xsi:type="datetime" name="replied_at" nullable="true" comment="Customer Reply UTC"/>
+        <column xsi:type="datetime" name="resolved_at" nullable="true" comment="Contact Recorded UTC"/>
+        <column xsi:type="int" name="resolved_by" unsigned="true" nullable="true" comment="Contact Recorded by Admin ID"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="reminder_id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_DELIVERY_REMINDER_ORDER_ID_REVISION">
+            <column name="order_id"/><column name="revision"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_DELIVERY_REMINDER_CODE_HASH">
+            <column name="code_hash"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_DELIVERY_REMINDER_ORDER_ID_SALES_ORDER_ENTITY_ID"
+            table="kramkit_delivery_reminder" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_DELIVERY_REMINDER_NOTICE_NEXT_ATTEMPT" indexType="btree">
+            <column name="notice"/><column name="next_attempt"/>
+        </index>
+        <index referenceId="KRAMKIT_DELIVERY_REMINDER_REPLY_STORE_ID_DELIVERY_DATE" indexType="btree">
+            <column name="reply"/><column name="store_id"/><column name="delivery_date"/>
+        </index>
+        <index referenceId="KRAMKIT_DELIVERY_REMINDER_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+</schema>
