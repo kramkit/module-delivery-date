@@ -1,5 +1,7 @@
 # KramKit Delivery Date
 
+> [Guide](https://kramkit.com/extensions/delivery-date/#guide-1.0.0) · [Screenshots](https://kramkit.com/extensions/delivery-date/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/delivery-date/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=delivery-date)
+
 **Version 1.0.0** · Magento Open Source 2.4.9 · Disabled by default
 
 Let shoppers choose a delivery date and time that fits your route, vehicle capacity and preparation schedule.
